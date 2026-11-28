@@ -13,13 +13,13 @@ The probe lowers until the central scanlines meet the skin.
 Two pulses illustrate incident, reflected and refracted rays.
 
 00:00:14.000 --> 00:00:17.350
-CT labels and simulated echoes share the same probe pose. SimUS uses display gamma 0.5.
+Organ context and fine structure come from the CT labels at the same probe pose. SimUS uses display gamma 0.5.
 
 00:00:17.350 --> 00:00:21.000
-Purple marks vessels with V > 0.5, even in partial shadow.
+Visibility withholds the fine structure where the simulation predicts shadow. Purple marks vessels with V > 0.5.
 
 00:00:21.000 --> 00:00:26.550
-SimUS is on the left. The middle wipe reveals SonoBridge at the same probe pose.
+SimUS is on the left. The middle wipe reveals the Schrödinger bridge output at the same probe pose.
 
 00:00:26.550 --> 00:00:33.000
 The moving scan on the right is an independent clinical training example. The two magnified regions are aligned.
@@ -34,13 +34,13 @@ Axial rotation reveals a different liver plane.
 The reference stays at λ = 1 as vessel contrast fades and returns in the adjusted view.
 
 00:00:46.500 --> 00:00:51.000
-Same pose and λ = 1. Modeled shadow covers 36% of the sector before editing and 73% after.
+Same pose and λ = 1. Growing the left bone shadow by 120% raises the modeled shadow from 36% to 73% of the sector.
 
-00:00:51.000 --> 00:00:56.000
-Lowest distribution distances to clinical US on liver and kidney. Best anatomical match in 68% of blinded reader trials.
+00:00:51.000 --> 00:00:57.000
+Best anatomical match in 68% of blinded reader trials and the highest realism ratings. Lowest distribution distances to clinical US on liver and kidney, at 23.3 ms per image.
 
-00:00:56.000 --> 00:00:58.500
+00:00:57.000 --> 00:00:58.600
 Realistic ultrasound with aligned CT labels and known probe poses.
 
-00:00:58.500 --> 00:01:00.000
-noseefood.github.io/us-sonobridge · Code coming soon.
+00:00:58.600 --> 00:01:00.000
+noseefood.github.io/us-sonobridge · Code and data coming soon.
