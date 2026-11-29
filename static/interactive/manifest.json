@@ -8,31 +8,13 @@
    "seed": 5943,
    "shadow_fraction": 0.339
   },
-  "sonobridge_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/sonobridge_liver_3.4MHz/checkpoints/checkpoint_step_480000.pt",
-  "unsb_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
+  "sonobridge_checkpoint": "Outputs/from 21.10.26/sonobridge_liver_3.4MHz/checkpoints/checkpoint_step_480000.pt",
+  "unsb_checkpoint": "Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
   "size": [
    480,
    349
   ],
-  "frames": 6,
-  "vessel_contrast": {
-   "sb": [
-    0.0828,
-    0.0543,
-    0.0429,
-    0.0334,
-    0.0135,
-    -0.002
-   ],
-   "unsb": [
-    0.0828,
-    0.0027,
-    -0.0049,
-    -0.015,
-    -0.0529,
-    -0.0802
-   ]
-  }
+  "frames": 6
  },
  "compare": [
   {

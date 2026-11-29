@@ -68,6 +68,30 @@ TRAIN = Path("/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training")
 EVAL = TRAIN / "Outputs/from 21.10.26/comparision_liver/_evaluation_all_3_4"
 
 
+def clean(mask, min_px=40):
+    """display only: drop islands and fill holes smaller than min_px (label noise of the resampled labelmap)"""
+    cc, n = ndimage.label(mask)
+    if n:
+        mask = np.isin(cc, 1 + np.flatnonzero(ndimage.sum(mask, cc, range(1, n + 1)) >= min_px))
+    holes, n = ndimage.label(~mask)
+    if n:
+        small = 1 + np.flatnonzero(ndimage.sum(~mask, holes, range(1, n + 1)) < min_px)
+        mask = mask | np.isin(holes, small)
+    return mask
+
+
+def shadow_overlay(vis, sec, size, path, erode=5):
+    """modeled shadow (V < 0.5 inside the sector): light tint and blue boundary"""
+    sec_hi = resize_mask(sec, size)
+    v = np.array(Image.fromarray((np.clip(1 - vis, 0, 1) * sec * 255).astype(np.uint8)).resize(size, Image.BILINEAR),
+                 np.float32)
+    sh = (ndimage.gaussian_filter(v, 2.5) > 127) & sec_hi
+    sh = ndimage.binary_opening(sh, iterations=7)       # drops slivers along the fan edge (canvas border)
+    sh = clean(sh, 400)
+    overlay_png([(sh, (150, 190, 228), .22), (contour(sh, 3) & ndimage.binary_erosion(sec_hi, iterations=erode), BLUE, .95)],
+                size, path)
+
+
 def size_of(organ):
     return DISPLAY_W, round(DISPLAY_W / ASPECT[organ])
 
@@ -136,9 +160,11 @@ def bridge():
     ct = np.array(Image.fromarray((ct_slice(BRIDGE_POSITION) * 255).astype(np.uint8)).resize((W, H), Image.LANCZOS),
                   np.float32) / 255
     webp(Image.fromarray(((ct * alpha + (1 - alpha)) * 255 + .5).astype(np.uint8)), OUT / "bridge/ct.webp")
-    liver = np.isin(lab, [4, 6])
-    ves = s["visible_vessel_support"][0].numpy() > .5
-    lt = label_tile(lab, sec, "liver", ves)
+    liver = clean(lab == 4)
+    ves = clean(s["visible_vessel_support"][0].numpy() > .5) & liver
+    lab_show = np.where(lab == 6, 7, lab)                  # large vessels (label 6) drawn as other structures
+    lab_show = np.where(liver, 4, np.where(lab_show == 4, 0, lab_show))
+    lt = label_tile(lab_show, sec, "liver", ves)
     webp(Image.fromarray(lt).resize((W, H), Image.NEAREST), OUT / "bridge/labels.webp", quality=95)
     # overlays on the outputs: liver boundary against labelled neighbours, visible vessels, shadow boundary
     up = lambda m: np.array(Image.fromarray(m.astype(np.uint8) * 255).resize((W, H), Image.NEAREST)) > 127
@@ -146,17 +172,12 @@ def bridge():
     liver_edge = contour(up(liver) & sec_hi, 2) & ndimage.binary_erosion(sec_hi, iterations=5)   # not along the fan edge
     overlay_png([(liver_edge, VIOLET_L, 1.0), (contour(up(ves) & sec_hi, 2), VIOLET_D, 1.0)], (W, H),
                 OUT / "bridge/labels.png")
-    shadow = (np.array(Image.fromarray(((1 - vis) * sec * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)) > 127) & sec_hi
-    overlay_png([(contour(shadow, 3) & ndimage.binary_erosion(sec_hi, iterations=5), BLUE, .95)], (W, H),
-                OUT / "bridge/shadow.png")
-    neg = liver & (vis > .5) & sec & ~ndimage.binary_dilation(ves, iterations=2)
-    stats = {k: [round(float(x[neg].mean() - x[ves].mean()), 4) for x in fr] for k, fr in frames.items()}
-    stats = {k: [round(float(sim[neg].mean() - sim[ves].mean()), 4)] + v[1:] for k, v in stats.items()}
+    shadow_overlay(vis, sec, (W, H), OUT / "bridge/shadow.png")
     shadow_frac = float(((vis < .5) & sec).sum() / sec.sum())
     return {"record": {"position": BRIDGE_POSITION, "dataset_index": di, "case": s["case_id"], "figure": "6(a)",
                        "seed": 1042 + di, "shadow_fraction": round(shadow_frac, 3)},
-            "sonobridge_checkpoint": ck_sb, "unsb_checkpoint": ck_u,
-            "size": [W, H], "frames": 6, "vessel_contrast": stats}
+            "sonobridge_checkpoint": str(Path(ck_sb).relative_to(TRAIN)),
+            "unsb_checkpoint": str(Path(ck_u).relative_to(TRAIN)), "size": [W, H], "frames": 6}
 
 
 # ---------------------------------------------------------------------------------------------------- compare
@@ -209,7 +230,7 @@ def label_tile(lab, sec, organ, fine):
     return lt
 
 
-def write_view(key, organ, title, sec, lab, organ_m, fine, ct, sim, outputs, reference):
+def write_view(key, organ, title, sec, lab, organ_m, fine, ct, sim, outputs, reference, vis):
     size = size_of(organ)
     out = OUT / "compare" / key
     if out.exists():
@@ -227,6 +248,7 @@ def write_view(key, organ, title, sec, lab, organ_m, fine, ct, sim, outputs, ref
     other = resize_mask(~organ_m, size) & ndimage.binary_erosion(al > .5, iterations=8)
     edge = org_hi & ndimage.binary_dilation(other, iterations=2)
     overlay_png([(edge, VIOLET_L, 1.0), (contour(fine_hi, 2), VIOLET_D, 1.0)], size, out / "labels-overlay.png")
+    shadow_overlay(vis, sec, size, out / "shadow-overlay.png")
     return {"key": key, "organ": organ, "title": title, "size": list(size), "methods": list(outputs),
             "reference": True}
 
@@ -247,9 +269,12 @@ def compare():
         fine = np.array(Image.open(d / "04_fine_structure.png")) > 127          # r328: F, as in Figs. 5 and 7
         outputs = {name: g(fn.format(mhz="3_4MHz") + ".png") for fn, name in METHODS}
         views.append(write_view(key, "liver", title, sec, lab, np.isin(lab, [4, 6]), fine, ct, g("03_simus_3_4MHz.png"),
-                                outputs, d / "invivo.png"))
+                                outputs, d / "invivo.png", np.load(d / "visibility.npy").astype(np.float32) / 255))
     sys.path.insert(0, str(FIG / "scripts"))
     import prepare_fig10_kidney as P
+    import torch
+    sys.path.insert(0, str(TRAIN / "src"))
+    from ct2us_training.shadow_masks import compute_shadow_masks, ShadowMaskConfig
     for case, i, key, title, ref_key in KIDNEY_VIEWS:
         c = KIDNEY_CACHE / case
         arr = {k: np.asarray(np.load(c / f"{k}.npy", mmap_mode="r")[i, 0]) for k in
@@ -267,7 +292,10 @@ def compare():
                                     np.float32) / 255 for name, m in KIDNEY_METHODS.items()}
         views.append(write_view(key, "kidney", title, sec, lab, lab == 2, arr["raw_kidney_structure"] > 0,
                                 np.clip(arr["ct"], 0, 1), np.clip(arr["image"], 0, 1), outputs,
-                                FIG / "assets/fig11_kidney" / ref_key / "invivo.png"))
+                                FIG / "assets/fig11_kidney" / ref_key / "invivo.png",
+                                compute_shadow_masks(torch.as_tensor(arr["image"])[None, None],
+                                                     torch.as_tensor(arr["labelmap"].astype(np.int64))[None, None],
+                                                     config=ShadowMaskConfig(t_far_mm=160.0))["visible"][0, 0].numpy()))
     return views
 
 
@@ -280,5 +308,5 @@ if __name__ == "__main__":
     if "compare" in parts:
         manifest["compare"] = compare()
     OUT.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=1))
+    manifest_path.write_text(json.dumps(manifest, indent=1, allow_nan=False))
     print(json.dumps({k: (v if k != "compare" else [x["key"] for x in v]) for k, v in manifest.items()}, indent=1))

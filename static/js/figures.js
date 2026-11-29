@@ -1,6 +1,6 @@
 // Interactive versions of paper Fig. 1 (refinement step by step) and Fig. 5 (one view, switch methods).
 // Assets: static/interactive/ (tools/export_interactive.py). No autoplay; reduced motion steps without fading.
-const ASSET_V = '82e31d4e0422';
+const ASSET_V = 'ad88114e1f42';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function initBridge(root, manifest) {
@@ -52,6 +52,7 @@ function initBridge(root, manifest) {
     raf = requestAnimationFrame(t => { last = t; tick(t); });
   });
   for (const toggle of root.querySelectorAll('input[data-layer]')) {
+    toggle.checked = false;
     toggle.addEventListener('change', () => {
       root.querySelectorAll(`img.bv-layer-${toggle.dataset.layer}`).forEach(img => { img.hidden = !toggle.checked; });
     });
@@ -65,6 +66,8 @@ function initCompare(root, views) {
   const methodButtons = root.querySelector('.cv-methods');
   const main = root.querySelector('.cv-main-img');
   const overlay = root.querySelector('.cv-overlay');
+  const shadow = root.querySelector('.cv-shadow');
+  const shadowToggle = root.querySelector('.cv-shadow-toggle');
   const name = root.querySelector('.cv-name');
   const labels = root.querySelector('.cv-labels-img');
   const ct = root.querySelector('.cv-ct-img');
@@ -96,6 +99,7 @@ function initCompare(root, views) {
     main.src = `${dir}${method.key}.webp?v=${ASSET_V}`;
     main.alt = `${method.label} output for the ${view.title.toLowerCase()} view`;
     overlay.src = `${dir}labels-overlay.png?v=${ASSET_V}`;
+    shadow.src = `${dir}shadow-overlay.png?v=${ASSET_V}`;
     name.textContent = method.label;
     name.classList.toggle('ours', method.key === 'sonobridge');
     labels.src = `${dir}labels.webp?v=${ASSET_V}`;
@@ -126,14 +130,18 @@ function initCompare(root, views) {
     methodButtons.querySelector(`[data-key="${method.key}"]`).focus({ preventScroll: true });
     e.preventDefault();
   });
+  // both layers start hidden, also after a reload that restores checkbox states
+  overlayToggle.checked = false;
+  shadowToggle.checked = false;
   overlayToggle.addEventListener('change', () => { overlay.hidden = !overlayToggle.checked; });
+  shadowToggle.addEventListener('change', () => { shadow.hidden = !shadowToggle.checked; });
   show();
   preload(view);
 }
 
 const bridgeRoot = document.getElementById('bridge-viewer');
 const compareRoot = document.getElementById('compare-viewer');
-fetch('static/interactive/manifest.json?v=98c26ef6fd6c')
+fetch('static/interactive/manifest.json?v=d4b6b69a6d2e')
   .then(r => r.json())
   .then(m => {
     if (bridgeRoot) initBridge(bridgeRoot, m.bridge);
