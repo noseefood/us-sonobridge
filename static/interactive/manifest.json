@@ -1,30 +1,8 @@
 {
- "bridge": {
-  "record": {
-   "position": 140,
-   "dataset_index": 4901,
-   "case": "00002",
-   "figure": "6(a)",
-   "seed": 5943,
-   "shadow_fraction": 0.339
-  },
-  "sonobridge_checkpoint": "Outputs/from 21.10.26/sonobridge_liver_3.4MHz/checkpoints/checkpoint_step_480000.pt",
-  "unsb_checkpoint": "Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
-  "size": [
-   480,
-   349
-  ],
-  "frames": 6
- },
  "compare": [
   {
-   "key": "00091_clear_window_4",
-   "organ": "liver",
+   "key": "liver-clear-window",
    "title": "Liver \u00b7 clear acoustic window",
-   "size": [
-    480,
-    349
-   ],
    "methods": [
     "SonoBridge",
     "CycleGAN",
@@ -34,17 +12,11 @@
     "StegoGAN",
     "SANTA",
     "SASAN"
-   ],
-   "reference": true
+   ]
   },
   {
-   "key": "00039_modeled_shadow",
-   "organ": "liver",
+   "key": "liver-modeled-shadow",
    "title": "Liver \u00b7 modeled shadow",
-   "size": [
-    480,
-    349
-   ],
    "methods": [
     "SonoBridge",
     "CycleGAN",
@@ -54,17 +26,11 @@
     "StegoGAN",
     "SANTA",
     "SASAN"
-   ],
-   "reference": true
+   ]
   },
   {
-   "key": "00030_challenging_case",
-   "organ": "liver",
+   "key": "liver-challenging-structure",
    "title": "Liver \u00b7 challenging structure",
-   "size": [
-    480,
-    349
-   ],
    "methods": [
     "SonoBridge",
     "CycleGAN",
@@ -74,17 +40,11 @@
     "StegoGAN",
     "SANTA",
     "SASAN"
-   ],
-   "reference": true
+   ]
   },
   {
-   "key": "kidney_00090_391",
-   "organ": "kidney",
+   "key": "kidney-clear-window",
    "title": "Kidney \u00b7 clear acoustic window",
-   "size": [
-    480,
-    342
-   ],
    "methods": [
     "SonoBridge",
     "CycleGAN",
@@ -94,17 +54,11 @@
     "StegoGAN",
     "SANTA",
     "SASAN"
-   ],
-   "reference": true
+   ]
   },
   {
-   "key": "kidney_00090_1452",
-   "organ": "kidney",
+   "key": "kidney-modeled-shadow",
    "title": "Kidney \u00b7 modeled shadow",
-   "size": [
-    480,
-    342
-   ],
    "methods": [
     "SonoBridge",
     "CycleGAN",
@@ -114,8 +68,7 @@
     "StegoGAN",
     "SANTA",
     "SASAN"
-   ],
-   "reference": true
+   ]
   }
  ]
 }

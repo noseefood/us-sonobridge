@@ -1,3 +1,11 @@
 refs/
 node_modules/
 __pycache__/
+/tools/*
+!/tools/serve.py
+/static/demo/*/manifest-v3.json*
+/static/demo/liver/tracks/
+/static/demo/kidney/tracks/
+/static/demo/*/anatomy-[0-9]*.compact.glb*
+/static/interactive/compare/[0-9]*/
+/static/interactive/compare/kidney_[0-9]*/

@@ -1,9 +1,8 @@
 // Interactive versions of paper Fig. 1 (refinement step by step) and Fig. 5 (one view, switch methods).
-// Assets: static/interactive/ (tools/export_interactive.py). No autoplay; reduced motion steps without fading.
 const ASSET_V = 'ad88114e1f42';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function initBridge(root, manifest) {
+function initBridge(root) {
   const slider = root.querySelector('.bv-range');
   const play = root.querySelector('.bv-play');
   const stacks = [...root.querySelectorAll('.bv-stack')];
@@ -141,12 +140,8 @@ function initCompare(root, views) {
 
 const bridgeRoot = document.getElementById('bridge-viewer');
 const compareRoot = document.getElementById('compare-viewer');
-fetch('static/interactive/manifest.json?v=d4b6b69a6d2e')
+if (bridgeRoot) initBridge(bridgeRoot);
+if (compareRoot) fetch('static/interactive/manifest.json?v=c8d1b9eab402')
   .then(r => r.json())
-  .then(m => {
-    if (bridgeRoot) initBridge(bridgeRoot, m.bridge);
-    if (compareRoot) initCompare(compareRoot, m.compare);
-  })
-  .catch(() => {
-    for (const r of [bridgeRoot, compareRoot]) r?.classList.add('is-unavailable');
-  });
+  .then(m => initCompare(compareRoot, m.compare))
+  .catch(() => compareRoot.classList.add('is-unavailable'));

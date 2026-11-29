@@ -1,6 +1,6 @@
 import {createEnvironment} from './environment.js?v=10';
 import {createJointCurve,sweepPhase,sweepPosition} from './motion.js?v=1';
-import {labelPalette,labelPoseMasks} from './label-legend.js?v=1';
+import {labelPalette,labelPoseMasks} from './label-legend.js?v=91e52a7edaba';
 import {cleanVisibilityContours} from './guidance.js?v=2';
 let THREE, OrbitControls, GLTFLoader, RoomEnvironment, MeshoptDecoder;
 const $ = id => document.getElementById(id);
@@ -444,7 +444,7 @@ async function geometryBytes(path,revision){
  return compressed?new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():response.arrayBuffer();
 }
 function getManifest(caseKey){
- if(!manifests.has(caseKey))manifests.set(caseKey,fetch(new URL(caseKey+'/manifest-v4.json',root)).then(r=>{if(!r.ok)throw Error('Acquisition data unavailable');return r.json();}).catch(e=>{manifests.delete(caseKey);throw e;}));
+ if(!manifests.has(caseKey))manifests.set(caseKey,fetch(new URL(caseKey+'/manifest-v4.json?v=2',root)).then(r=>{if(!r.ok)throw Error('Acquisition data unavailable');return r.json();}).catch(e=>{manifests.delete(caseKey);throw e;}));
  return manifests.get(caseKey);
 }
 async function getAnatomy(caseKey){
@@ -531,7 +531,7 @@ function configureDataset() {
  displayNote.textContent = data.note ?? '';
  displayNote.hidden = !data.note;
  $('explorer').dataset.organ = data.organ;
- $('explorer').dataset.case = manifest.case_id;
+ $('explorer').dataset.case = activeCase;
  caseButtons.forEach(button => {
   button.setAttribute('aria-pressed', String(button.dataset.caseKey === activeCase));
  });
