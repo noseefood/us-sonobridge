@@ -1,41 +1,40 @@
 {
  "bridge": {
   "record": {
-   "idx": 7110,
-   "split": "val",
-   "case": "00090",
-   "base": 999,
-   "variant": 0,
-   "seed": 1
+   "view": "00091_clear_window_4",
+   "case": "00091",
+   "seed": 1042,
+   "figures": "5(a), 7(a)"
   },
-  "unsb_checkpoint": "Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
+  "sonobridge_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/sonobridge_liver_3.4MHz/checkpoints/checkpoint_step_480000.pt",
+  "unsb_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
   "size": [
-   679,
-   512
+   480,
+   400
   ],
   "frames": 6,
   "vessel_contrast": {
    "sb": [
-    0.0226,
-    0.101,
-    0.1409,
-    0.1661,
-    0.1853,
-    0.2023
+    0.0259,
+    0.042,
+    0.0527,
+    0.0614,
+    0.0668,
+    0.0742
    ],
    "unsb": [
-    0.0226,
-    -0.0183,
-    -0.0113,
-    -0.0781,
-    -0.1399,
-    -0.0884
+    0.0259,
+    0.0025,
+    -0.016,
+    -0.0243,
+    -0.0309,
+    -0.0387
    ]
   }
  },
  "compare": [
   {
-   "key": "00039_clear_acoustic_window",
+   "key": "00091_clear_window_4",
    "organ": "liver",
    "title": "Liver \u00b7 clear acoustic window",
    "size": [
@@ -95,12 +94,12 @@
    "reference": true
   },
   {
-   "key": "00098_clear_acoustic_window",
+   "key": "kidney_00090_391",
    "organ": "kidney",
    "title": "Kidney \u00b7 clear acoustic window",
    "size": [
-    522,
-    393
+    480,
+    361
    ],
    "methods": [
     "SonoBridge",
@@ -115,12 +114,12 @@
    "reference": true
   },
   {
-   "key": "00030_modeled_shadow",
+   "key": "kidney_00090_1452",
    "organ": "kidney",
    "title": "Kidney \u00b7 modeled shadow",
    "size": [
-    522,
-    393
+    480,
+    361
    ],
    "methods": [
     "SonoBridge",

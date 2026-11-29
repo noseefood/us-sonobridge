@@ -405,3 +405,26 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .paper-figure-link:hover{border-color:#baaccd;background:var(--accent-soft)}
 .wide-figure > .compare-viewer + .figure-note{margin-top:0}
 @media(max-width:600px){.paper-figure-link{font-size:13.5px;gap:10px}.paper-figure-link img{width:96px}}
+/* Interactive figures at a modest, fixed scale: the model works on a 256-pixel grid (assets at 2x the native canvas, shown at about 1.5x) */
+.bv-panels{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:clamp(12px,3vw,40px)}
+.bv-stack{aspect-ratio:6/5}
+.bv-controls{max-width:800px;margin-inline:auto}
+.bridge-viewer .figure-note{max-width:800px;margin-inline:auto}
+.cv-body{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+.cv-stage{aspect-ratio:6/5}
+.cv-stage img{object-fit:contain}
+.cv-sources{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cv-sources figure{aspect-ratio:6/5}
+.cv-sources img{object-fit:contain}
+.cv-sources figcaption{position:static;display:block;margin:0;padding:5px 2px 0;border-radius:0;background:none;color:#5f566a;font-size:12px;text-align:center}
+.cv-sources figure{overflow:visible;border:0;background:none}
+.cv-sources figure img{border-radius:7px;background:#000;box-shadow:inset 0 0 0 1px #00000014}
+.cv-sources figure:first-child img,.cv-sources figure:nth-child(2) img{background:#fff;box-shadow:0 0 0 1px #ebe7f1}
+.cv-sources figure{aspect-ratio:auto}
+.cv-sources figure img{aspect-ratio:6/5;height:auto}
+@media(max-width:900px){.cv-body{grid-template-columns:minmax(0,1fr)}.cv-main{max-width:420px;width:100%;margin-inline:auto}}
+@media(max-width:600px){.bv-panels{grid-template-columns:repeat(2,minmax(0,1fr))}.cv-sources{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score-table tr.table-group th{padding-top:10px;color:#6b6178;font-size:12.5px;font-weight:600;font-style:italic;text-align:left;border-top:2px solid #e3deea;background:none}
+.score-table tr.table-group:first-child th{border-top:0;padding-top:4px}
+.ablation-table .score-table tr.ours td{font-weight:400}
+.ablation-table .score-table tr.ours td strong{font-weight:700}

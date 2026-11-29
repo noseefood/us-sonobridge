@@ -1,5 +1,6 @@
 // Interactive versions of paper Fig. 1 (refinement step by step) and Fig. 5 (one view, switch methods).
 // Assets: static/interactive/ (tools/export_interactive.py). No autoplay; reduced motion steps without fading.
+const ASSET_V = '970f78df468c';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fmt = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 
@@ -80,7 +81,6 @@ function initCompare(root, views) {
   const sim = root.querySelector('.cv-sim-img');
   const ref = root.querySelector('.cv-ref-img');
   const overlayToggle = root.querySelector('.cv-overlay-toggle');
-  const stage = root.querySelector('.cv-stage');
   const entries = views[0].methods.map(m => ({ key: m.toLowerCase(), label: m }));
   let view = views[0], method = entries[0];
   views.forEach((v, i) => {
@@ -100,20 +100,18 @@ function initCompare(root, views) {
     b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
     methodButtons.append(b);
   });
-  const preload = v => v.methods.forEach(m => { const im = new Image(); im.src = `${base}${v.key}/${m.toLowerCase()}.webp`; });
+  const preload = v => v.methods.forEach(m => { const im = new Image(); im.src = `${base}${v.key}/${m.toLowerCase()}.webp?v=${ASSET_V}`; });
   function show() {
     const dir = `${base}${view.key}/`;
-    stage.style.aspectRatio = `${view.size[0]} / ${view.size[1]}`;
-    main.src = `${dir}${method.key}.webp`;
+    main.src = `${dir}${method.key}.webp?v=${ASSET_V}`;
     main.alt = `${method.label} output for the ${view.title.toLowerCase()} view`;
-    overlay.src = `${dir}labels-overlay.png`;
+    overlay.src = `${dir}labels-overlay.png?v=${ASSET_V}`;
     name.textContent = method.label;
     name.classList.toggle('ours', method.key === 'sonobridge');
-    labels.src = `${dir}labels.webp`;
-    ct.src = `${dir}ct.webp`;
-    sim.src = `${dir}simulated.webp`;
-    ref.src = `${dir}reference.webp`;
-    for (const im of [labels, ct, sim, ref]) im.closest('figure').style.aspectRatio = `${view.size[0]} / ${view.size[1]}`;
+    labels.src = `${dir}labels.webp?v=${ASSET_V}`;
+    ct.src = `${dir}ct.webp?v=${ASSET_V}`;
+    sim.src = `${dir}simulated.webp?v=${ASSET_V}`;
+    ref.src = `${dir}reference.webp?v=${ASSET_V}`;
     viewButtons.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(views[b.dataset.index] === view)));
     methodButtons.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === method.key)));
   }
@@ -145,7 +143,7 @@ function initCompare(root, views) {
 
 const bridgeRoot = document.getElementById('bridge-viewer');
 const compareRoot = document.getElementById('compare-viewer');
-fetch('static/interactive/manifest.json?v=8306734452df')
+fetch('static/interactive/manifest.json?v=78ea007e06e2')
   .then(r => r.json())
   .then(m => {
     if (bridgeRoot) initBridge(bridgeRoot, m.bridge);
