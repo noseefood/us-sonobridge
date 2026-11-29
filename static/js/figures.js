@@ -1,22 +1,14 @@
 // Interactive versions of paper Fig. 1 (refinement step by step) and Fig. 5 (one view, switch methods).
 // Assets: static/interactive/ (tools/export_interactive.py). No autoplay; reduced motion steps without fading.
-const ASSET_V = '970f78df468c';
+const ASSET_V = '82e31d4e0422';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const fmt = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 
 function initBridge(root, manifest) {
   const slider = root.querySelector('.bv-range');
   const play = root.querySelector('.bv-play');
   const stacks = [...root.querySelectorAll('.bv-stack')];
-  const readout = { sb: root.querySelector('[data-readout=sb]'), unsb: root.querySelector('[data-readout=unsb]') };
   const stepName = root.querySelector('.bv-step-name');
   const names = ['Simulated image X₀', 'Step 1', 'Step 2', 'Step 3', 'Step 4', 'Output'];
-  const contrast = manifest.vessel_contrast;
-  const lerp = (arr, v) => {
-    const i = Math.min(Math.floor(v), arr.length - 2);
-    const f = v - i;
-    return arr[i] * (1 - f) + arr[i + 1] * f;
-  };
   function render(v) {
     const lo = Math.floor(v);
     const f = reduceMotion.matches ? 0 : v - lo;
@@ -26,8 +18,6 @@ function initBridge(root, manifest) {
         img.style.opacity = k === lo ? 1 : (k === lo + 1 ? f : 0);
       });
     }
-    readout.sb.textContent = fmt(lerp(contrast.sb, v));
-    readout.unsb.textContent = fmt(lerp(contrast.unsb, v));
     const nearest = Math.round(v);
     stepName.textContent = names[nearest];
     slider.setAttribute('aria-valuetext', names[nearest]);
@@ -143,7 +133,7 @@ function initCompare(root, views) {
 
 const bridgeRoot = document.getElementById('bridge-viewer');
 const compareRoot = document.getElementById('compare-viewer');
-fetch('static/interactive/manifest.json?v=78ea007e06e2')
+fetch('static/interactive/manifest.json?v=98c26ef6fd6c')
   .then(r => r.json())
   .then(m => {
     if (bridgeRoot) initBridge(bridgeRoot, m.bridge);

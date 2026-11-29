@@ -428,3 +428,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .score-table tr.table-group:first-child th{border-top:0;padding-top:4px}
 .ablation-table .score-table tr.ours td{font-weight:400}
 .ablation-table .score-table tr.ours td strong{font-weight:700}
+/* Bridge viewer with its inputs: CT and labels at the left, the two refinements at the physical fan aspect */
+.bv-panels{grid-template-columns:minmax(0,170px) repeat(2,minmax(0,340px));align-items:end}
+.bv-stack{aspect-ratio:480/349}
+.bv-inputs{display:grid;gap:10px;align-self:end}
+.bv-inputs figure{margin:0}
+.bv-inputs img{display:block;width:100%;height:auto;aspect-ratio:480/349;border-radius:7px;background:#fff;box-shadow:0 0 0 1px #ebe7f1}
+.bv-inputs figcaption{padding-top:3px;color:#5f566a;font-size:12px;text-align:center}
+.cv-stage{aspect-ratio:480/342}
+.cv-sources figure img{aspect-ratio:480/342}
+@media(max-width:600px){.bv-panels{grid-template-columns:repeat(2,minmax(0,1fr))}.bv-inputs{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}

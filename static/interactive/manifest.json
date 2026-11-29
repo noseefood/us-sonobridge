@@ -1,34 +1,36 @@
 {
  "bridge": {
   "record": {
-   "view": "00091_clear_window_4",
-   "case": "00091",
-   "seed": 1042,
-   "figures": "5(a), 7(a)"
+   "position": 140,
+   "dataset_index": 4901,
+   "case": "00002",
+   "figure": "6(a)",
+   "seed": 5943,
+   "shadow_fraction": 0.339
   },
   "sonobridge_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/sonobridge_liver_3.4MHz/checkpoints/checkpoint_step_480000.pt",
   "unsb_checkpoint": "/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training/Outputs/from 21.10.26/comparision_liver/unsb_liver_baseline_ver2/checkpoints/checkpoint_step_480000.pt",
   "size": [
    480,
-   400
+   349
   ],
   "frames": 6,
   "vessel_contrast": {
    "sb": [
-    0.0259,
-    0.042,
-    0.0527,
-    0.0614,
-    0.0668,
-    0.0742
+    0.0828,
+    0.0543,
+    0.0429,
+    0.0334,
+    0.0135,
+    -0.002
    ],
    "unsb": [
-    0.0259,
-    0.0025,
-    -0.016,
-    -0.0243,
-    -0.0309,
-    -0.0387
+    0.0828,
+    0.0027,
+    -0.0049,
+    -0.015,
+    -0.0529,
+    -0.0802
    ]
   }
  },
@@ -39,7 +41,7 @@
    "title": "Liver \u00b7 clear acoustic window",
    "size": [
     480,
-    400
+    349
    ],
    "methods": [
     "SonoBridge",
@@ -59,7 +61,7 @@
    "title": "Liver \u00b7 modeled shadow",
    "size": [
     480,
-    400
+    349
    ],
    "methods": [
     "SonoBridge",
@@ -79,7 +81,7 @@
    "title": "Liver \u00b7 challenging structure",
    "size": [
     480,
-    400
+    349
    ],
    "methods": [
     "SonoBridge",
@@ -99,7 +101,7 @@
    "title": "Kidney \u00b7 clear acoustic window",
    "size": [
     480,
-    361
+    342
    ],
    "methods": [
     "SonoBridge",
@@ -119,7 +121,7 @@
    "title": "Kidney \u00b7 modeled shadow",
    "size": [
     480,
-    361
+    342
    ],
    "methods": [
     "SonoBridge",

@@ -53,94 +53,109 @@ def resize_mask(m, size):
 
 
 # ----------------------------------------------------------------------------------------------------- bridge
-BRIDGE_VIEW = "00091_clear_window_4"     # the view of paper Figs. 5(a) and 7(a) (CT 00091, liver test case)
-NATIVE = (240, 200)                      # native canvas of this FR3 saved view (w, h)
-SCALE = 2                                # assets at twice the native size; the page shows them at about 1.5x
+# Display geometry: the 256 x 256 model grid (and the 200 x 240 SonoGym canvases of Fig. 5) spans the bounding box of
+# the imaging fan (curvilinear probe, radius 46 mm, 70 degrees), so the physical aspect is that of the fan, as in the
+# interactive demo and the video: liver 180 mm depth -> 1.377, kidney 160 mm -> 1.404.
+def fan_aspect(depth_mm, radius=46.0, half=np.deg2rad(35)):
+    far = radius + depth_mm
+    return 2 * far * np.sin(half) / (far - radius * np.cos(half))
+
+
+ASPECT = {"liver": fan_aspect(180), "kidney": fan_aspect(160)}
+DISPLAY_W = 480                                   # asset width (shown at about 340 px)
+BRIDGE_POSITION = 140                             # liver test view of paper Fig. 6(a) (CT 00002)
+TRAIN = Path("/home/xuesong-li/Research_IFL/CT-MRI2US/CT2US_Training")
+EVAL = TRAIN / "Outputs/from 21.10.26/comparision_liver/_evaluation_all_3_4"
+
+
+def size_of(organ):
+    return DISPLAY_W, round(DISPLAY_W / ASPECT[organ])
 
 
 def bridge():
-    """SonoBridge (Full, 480k, the model of Figs. 5 and 7) and the UNSB baseline of Table III refine the same
-    simulated image of BRIDGE_VIEW; the input of every generator call is recorded. Frames 0..5 = simulated image,
-    states 1..4, output. Inputs and seed as export_fig_ablation_saved_view.py (Fig. 7(a)): the Full output must
-    reproduce figure/assets/fig_ablation/control_view/full.png and the UNSB output the Fig. 5(a) UNSB tile."""
+    """SonoBridge (Full, 480k) and the UNSB baseline of Table III refine the same simulated image of the liver test
+    view of Fig. 6(a); the input of every generator call is recorded. Frames 0..5 = simulated image, states 1..4,
+    output. Dataset, seed (1042 + dataset index) and models as the test evaluation (generate_liver_ver2_eval.py); both
+    outputs must reproduce the cached test outputs used in Tables III and Fig. 6."""
     sys.argv = sys.argv[:1]
+    sys.path.insert(0, str(TRAIN / "src"))
+    sys.path.insert(0, str(TRAIN / "scripts/eval_deploy"))
     sys.path.insert(0, str(FIG / "scripts"))
     import torch
-    import torch.nn.functional as tF
-    import export_fig_ablation_saved_view as esv
-    import generate_liver_ver2_eval as full_eval
+    import generate_liver_ver2_eval as ev
+    from ct2us_training.data import SimPseudoUSDataset
     from ct2us_training.unsb import from_unsb_domain
+    from ct2us_training.shadow_masks import compute_shadow_masks, ShadowMaskConfig
+    from corr_common import ct_slice
 
     dev = torch.device("cuda:0")
-    z = dict(np.load(esv.SRC / f"{BRIDGE_VIEW}.npz"))
-    s, _ = esv.build_sample(z)
-    cv = FIG / "assets/fig_ablation/control_view"
-    f5 = FIG / "assets/fig10_liver" / BRIDGE_VIEW
+    sel = json.loads(ev.SELECTED.read_text())
+    row = sel["selected"][BRIDGE_POSITION]
+    di = row["dataset_index"]
+    ds = SimPseudoUSDataset(TRAIN / sel["manifest"], "test", image_size=(256, 256), include_conditioning=True,
+                            include_vessel_support=True, require_vessel_support=True, frequency_mhz=3.4)
+    s = ds[di]
 
-    def run(method, ckpt):
-        kind, module, model, margs = full_eval.load_generator(method, ckpt, dev)
+    def run(method):
+        ckpt = ev.SPECS[method][0]
+        kind, module, model, margs = ev.load_generator(method, ckpt, dev)
         calls = []
         h1 = model.model.register_forward_pre_hook(lambda m, args: calls.append(args[0].detach().clone()))
         h2 = model.model.register_forward_hook(lambda m, args, out: calls.append(out.detach().clone()))
-        with torch.random.fork_rng(devices=[0]):
-            torch.manual_seed(esv.SEED)
-            out = full_eval.infer(kind, module, model, margs, method, s, dev)[0]
+        torch.manual_seed(1042 + di)
+        out = ev.infer(kind, module, model, margs, method, s, dev)[0]
         h1.remove(); h2.remove()
         assert len(calls) == 10, len(calls)
         g = lambda t: from_unsb_domain(t.clamp(-1, 1)).clamp(0, 1)[0, 0].cpu().numpy()
         assert np.abs(g(calls[-1]) - out).max() < 1e-5, "last generator output is not the returned image"
+        cached = np.load(EVAL / f"generated/{method}/generated.npy", mmap_mode="r")[BRIDGE_POSITION, 0]
+        assert np.abs(out - cached).max() < 2e-3, f"{method} differs from the cached test output"
         del model
         torch.cuda.empty_cache()
-        return out, [g(calls[2 * k]) for k in (1, 2, 3, 4)]
+        return out, [g(calls[2 * k]) for k in (1, 2, 3, 4)], str(ckpt)
 
-    out_sb, st_sb = run("sonobridge_3_4", esv.CK["full"])
-    ref = np.array(Image.open(cv / "full.png"), np.int16)
-    assert np.abs(np.rint(out_sb * 255).astype(np.int16) - ref).max() <= 1, "Full differs from Fig. 7(a)"
-    out_u, st_u = run("unsb", full_eval.SPECS["unsb"][0])
-    native = lambda a: tF.interpolate(torch.as_tensor(a)[None, None], size=NATIVE[::-1], mode="bilinear",
-                                      align_corners=False)[0, 0].numpy()
-    ref = np.array(Image.open(f5 / "07_unsb.png").convert("L"), np.float32)
-    err = np.abs(np.clip(native(out_u), 0, 1) * 255 - ref).mean()
-    assert err < 1.0, f"UNSB differs from the Fig. 5(a) tile (MAE {err:.2f})"
+    out_sb, st_sb, ck_sb = run("sonobridge_3_4")
+    out_u, st_u, ck_u = run("unsb")
 
-    W, H = NATIVE[0] * SCALE, NATIVE[1] * SCALE
-    ct5 = np.array(Image.open(f5 / "01_ct.png").convert("L"))
-    lab5 = np.array(Image.open(f5 / "labelmap_ids.png"))
-    sec5 = ndimage.binary_fill_holes(ndimage.binary_closing((ct5 > 0) | (lab5 > 0), iterations=2))
-    alpha = np.array(Image.fromarray(sec5.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR), np.float32) / 255
-    alpha = ndimage.gaussian_filter(alpha, .6)
+    W, H = size_of("liver")
     sim = s["image"][0].numpy()
-
-    def tile(img256):
-        g = np.array(Image.fromarray((np.clip(img256, 0, 1) * 255 + .5).astype(np.uint8)).resize((W, H), Image.LANCZOS),
-                     np.float32)
-        return Image.fromarray((g * alpha + .5).astype(np.uint8))
-
+    lab = s["labelmap"][0].numpy()
+    sh = compute_shadow_masks(s["image"][None], s["labelmap"][None], config=ShadowMaskConfig())
+    vis = sh["visible"][0, 0].numpy()
+    sec = sh["valid_sector"][0, 0].numpy() > .5
+    alpha = sector_alpha(sec, (W, H))
+    to_hi = lambda a: np.array(Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).resize((W, H), Image.LANCZOS),
+                               np.float32)
     frames = {"sb": [sim ** .5] + st_sb + [out_sb], "unsb": [sim ** .5] + st_u + [out_u]}
     for old in (OUT / "bridge").glob("*"):
         old.unlink()
     for key, fr in frames.items():
         for k, img in enumerate(fr):
-            webp(tile(img), OUT / f"bridge/{key}-{k}.webp")
-    lab = s["labelmap"][0].numpy()
-    vis = np.load(cv / "visibility.npy").astype(np.float32) > .5
+            webp(Image.fromarray((to_hi(img) * alpha + .5).astype(np.uint8)), OUT / f"bridge/{key}-{k}.webp")
+    # inputs: CT slice of the record (native 393 x 522) and the labels (paper palette), white outside the sector
+    ct = np.array(Image.fromarray((ct_slice(BRIDGE_POSITION) * 255).astype(np.uint8)).resize((W, H), Image.LANCZOS),
+                  np.float32) / 255
+    webp(Image.fromarray(((ct * alpha + (1 - alpha)) * 255 + .5).astype(np.uint8)), OUT / "bridge/ct.webp")
     liver = np.isin(lab, [4, 6])
-    fine = (np.array(Image.open(cv / "fine.png")) > 127) & liver & vis
+    ves = s["visible_vessel_support"][0].numpy() > .5
+    lt = label_tile(lab, sec, "liver", ves)
+    webp(Image.fromarray(lt).resize((W, H), Image.NEAREST), OUT / "bridge/labels.webp", quality=95)
+    # overlays on the outputs: liver boundary against labelled neighbours, visible vessels, shadow boundary
     up = lambda m: np.array(Image.fromarray(m.astype(np.uint8) * 255).resize((W, H), Image.NEAREST)) > 127
     sec_hi = alpha > .5
-    # liver boundary only where the liver meets other tissue inside the sector (not along the sector edge)
-    other = up(~liver & (lab > 0)) & ndimage.binary_erosion(sec_hi, iterations=10)   # labelled neighbours only
-    liver_edge = up(liver) & ndimage.binary_dilation(other, iterations=2)
-    cc, n = ndimage.label(liver_edge, np.ones((3, 3)))
-    if n:                                                  # drop stray fragments of a few pixels
-        liver_edge &= np.isin(cc, 1 + np.flatnonzero(ndimage.sum(liver_edge, cc, range(1, n + 1)) >= 40))
-    overlay_png([(liver_edge, VIOLET_L, 1.0), (contour(up(fine) & sec_hi, 2), VIOLET_D, 1.0)],
-                (W, H), OUT / "bridge/labels.png")
-    neg = liver & vis & ~ndimage.binary_dilation(fine, iterations=2)
-    stats = {k: [round(float(x[neg].mean() - x[fine].mean()), 4) for x in fr] for k, fr in frames.items()}
-    stats = {k: [round(float(sim[neg].mean() - sim[fine].mean()), 4)] + v[1:] for k, v in stats.items()}
-    return {"record": {"view": BRIDGE_VIEW, "case": "00091", "seed": esv.SEED, "figures": "5(a), 7(a)"},
-            "sonobridge_checkpoint": str(esv.CK["full"]), "unsb_checkpoint": str(full_eval.SPECS["unsb"][0]),
+    liver_edge = contour(up(liver) & sec_hi, 2) & ndimage.binary_erosion(sec_hi, iterations=5)   # not along the fan edge
+    overlay_png([(liver_edge, VIOLET_L, 1.0), (contour(up(ves) & sec_hi, 2), VIOLET_D, 1.0)], (W, H),
+                OUT / "bridge/labels.png")
+    shadow = (np.array(Image.fromarray(((1 - vis) * sec * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)) > 127) & sec_hi
+    overlay_png([(contour(shadow, 3) & ndimage.binary_erosion(sec_hi, iterations=5), BLUE, .95)], (W, H),
+                OUT / "bridge/shadow.png")
+    neg = liver & (vis > .5) & sec & ~ndimage.binary_dilation(ves, iterations=2)
+    stats = {k: [round(float(x[neg].mean() - x[ves].mean()), 4) for x in fr] for k, fr in frames.items()}
+    stats = {k: [round(float(sim[neg].mean() - sim[ves].mean()), 4)] + v[1:] for k, v in stats.items()}
+    shadow_frac = float(((vis < .5) & sec).sum() / sec.sum())
+    return {"record": {"position": BRIDGE_POSITION, "dataset_index": di, "case": s["case_id"], "figure": "6(a)",
+                       "seed": 1042 + di, "shadow_fraction": round(shadow_frac, 3)},
+            "sonobridge_checkpoint": ck_sb, "unsb_checkpoint": ck_u,
             "size": [W, H], "frames": 6, "vessel_contrast": stats}
 
 
@@ -159,7 +174,6 @@ KIDNEY_VIEWS = [("00090", 391, "kidney_00090_391", "Kidney · clear acoustic win
                 ("00090", 1452, "kidney_00090_1452", "Kidney · modeled shadow", "00030_modeled_shadow")]
 KIDNEY_METHODS = {"SonoBridge": "sonobridge", "CycleGAN": "cyclegan", "CUT": "cut", "UNSB": "unsb", "SynDiff": "syndiff",
                   "StegoGAN": "stegogan", "SANTA": "santa", "SASAN": "sasan"}
-SIZE = {"liver": (480, 400), "kidney": (480, 361)}   # 2x the native canvas (liver 240 x 200; kidney 522 x 393 aspect)
 PAL = {"well": (242, 246, 250), "organ": (213, 219, 226), "tissue": (228, 232, 237), "violetL": VIOLET_L,
        "violetD": (91, 75, 183), "inkM": (60, 72, 85)}
 
@@ -196,7 +210,7 @@ def label_tile(lab, sec, organ, fine):
 
 
 def write_view(key, organ, title, sec, lab, organ_m, fine, ct, sim, outputs, reference):
-    size = SIZE[organ]
+    size = size_of(organ)
     out = OUT / "compare" / key
     if out.exists():
         for old in out.glob("*"):
