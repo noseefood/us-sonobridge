@@ -1,5 +1,5 @@
 // Interactive versions of paper Fig. 1 (refinement step by step) and Fig. 5 (one view, switch methods).
-const ASSET_V = 'ad88114e1f42';
+const ASSET_V = '3a6225adf832';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function initBridge(root) {
@@ -145,3 +145,12 @@ if (compareRoot) fetch('static/interactive/manifest.json?v=c8d1b9eab402')
   .then(r => r.json())
   .then(m => initCompare(compareRoot, m.compare))
   .catch(() => compareRoot.classList.add('is-unavailable'));
+
+// "Try it in the demo": select the demo case and focus its control once the page has scrolled there.
+for (const link of document.querySelectorAll('[data-demo-case]')) {
+  link.addEventListener('click', () => {
+    const button = document.querySelector(`[data-case-key="${link.dataset.demoCase}"]`);
+    if (button && button.getAttribute('aria-pressed') !== 'true' && !button.disabled) button.click();
+    setTimeout(() => document.getElementById(link.dataset.demoFocus)?.focus({ preventScroll: true }), 700);
+  });
+}

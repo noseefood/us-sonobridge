@@ -438,3 +438,30 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .cv-stage{aspect-ratio:480/342}
 .cv-sources figure img{aspect-ratio:480/342}
 @media(max-width:600px){.bv-panels{grid-template-columns:repeat(2,minmax(0,1fr))}.bv-inputs{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Results visualization (2026-11-30): distance charts, wide t-SNE, ablation chart, demo link */
+.distance-block .metric-context{max-width:100ch;margin:8px 0 16px}
+.dist-chart .chart-cell i{height:14px;width:calc(var(--w) * .76%);min-width:2px;border-radius:0 4px 4px 0;background:#cbc4d6}
+.dist-chart .ours .chart-cell i{background:var(--accent)}
+.dist-chart .chart-cell b{left:calc(var(--w) * .76% + 6px)}
+.chart-group{display:contents}
+.chart-group span{grid-column:1/-1;padding:8px 0 2px;color:#6b6178;font-size:12.5px;font-style:italic;font-weight:550}
+.chart-group:first-of-type span{padding-top:0}
+.distance-table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(24px,4vw,48px)}
+.distance-table-grid h4{margin:0 0 6px;color:#453c53;font-size:15px;font-weight:620}
+.distance-tables .score-key{margin-top:10px}
+.tsne-block{display:block}
+.tsne-figure{max-width:1040px;margin:0 auto}
+.tsne-figure h3{margin-bottom:12px}
+.ablation-chart-figure{max-width:780px;margin:4px 0 26px}
+.ablation-chart .chart-label{font-size:13.5px}
+.demo-jump{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 15px;border:1px solid #cfc6e6;border-radius:999px;color:var(--accent);background:#fff;font-size:14.5px;font-weight:600;text-decoration:none}
+.demo-jump:hover,.demo-jump:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.viewer-head{grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
+.viewer-head p{max-width:90ch}
+.paper-figure-link{padding:8px 16px}
+@media(max-width:900px){.distance-table-grid{grid-template-columns:minmax(0,1fr)}}
+.tsne-figure{max-width:1040px;margin:0}
+.ablation-chart-row{display:grid;grid-template-columns:minmax(0,780px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:4px 0 26px}
+.ablation-chart-row .ablation-chart-figure{margin:0}
+.ablation-chart-note{max-width:46ch;color:#5f566a;font-size:15px;line-height:1.65}
+@media(max-width:900px){.ablation-chart-row{grid-template-columns:minmax(0,1fr)}}
