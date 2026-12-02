@@ -1,7 +1,10 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000
-The dataset includes 128,937 simulated liver views and 9,808 kidney views. Each retains its CT labels and probe pose.
+00:00:00.000 --> 00:00:03.320
+From labeled CT to realistic ultrasound. Each view retains its CT labels and probe pose.
+
+00:00:03.320 --> 00:00:07.000
+The dataset includes 128,937 simulated liver views and 9,808 kidney views.
 
 00:00:07.000 --> 00:00:10.650
 Skin sampling selects a liver view.
@@ -12,23 +15,23 @@ The probe lowers until the central scanlines meet the skin.
 00:00:14.350 --> 00:00:17.000
 Two pulses illustrate incident, reflected and refracted rays.
 
-00:00:17.000 --> 00:00:20.360
-CT supplies the organ and vessel labels. SimUS uses base gamma 0.5.
+00:00:17.000 --> 00:00:20.200
+CT provides the organ and vessel labels. The simulated image is displayed with gamma 0.5.
 
-00:00:20.360 --> 00:00:24.000
-Purple marks CT vessels with visibility above 0.5. Blue traces the shadow edge.
+00:00:20.200 --> 00:00:24.000
+On SimUS, purple marks vessels with visibility above 0.5. Blue traces the shadow edge.
 
-00:00:24.000 --> 00:00:30.000
-SimUS is on the left. The middle wipe reveals the Schrödinger bridge output at the same probe pose.
+00:00:24.000 --> 00:00:29.810
+The middle view changes from SimUS to SonoBridge output. The insets show the same liver boundary.
 
-00:00:30.000 --> 00:00:34.000
-The two insets magnify the same liver boundary. The clinical scan on the right is an independent training example.
+00:00:29.810 --> 00:00:34.000
+The clinical scan on the right is an independent example of tissue appearance.
 
 00:00:34.000 --> 00:00:37.200
-The image updates with the known probe pose.
+The ultrasound view follows the known probe pose.
 
 00:00:37.200 --> 00:00:41.000
-Axial rotation reveals a different liver plane.
+Axial rotation reveals a different liver plane. Liver refinement averaged 23.3 ms per view, including preprocessing.
 
 00:00:41.000 --> 00:00:46.500
 The reference stays at λ = 1 as vessel contrast fades and returns in the adjusted view.
@@ -36,8 +39,11 @@ The reference stays at λ = 1 as vessel contrast fades and returns in the adjust
 00:00:46.500 --> 00:00:51.000
 Both views start at the default setting. Widening one rib shadow by 20% increases modeled coverage from 37% to 43% of the sector.
 
-00:00:51.000 --> 00:00:57.050
-Best anatomical match in 71.9% of liver trials and 61.0% of kidney trials. Realism scores averaged 3.80 and 4.11 out of 5.
+00:00:51.000 --> 00:00:54.050
+Readers chose SonoBridge as the best anatomical match in 71.9% of liver trials and 61.0% of kidney trials.
+
+00:00:54.050 --> 00:00:57.050
+Mean realism was 3.80/5 for liver and 4.11/5 for kidney. All four distribution distances were lowest for both organs.
 
 00:00:57.050 --> 00:01:02.200
 Virtual robotic ultrasound acquisition for large-scale training.
