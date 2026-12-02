@@ -1,22 +1,22 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Read left to right from labeled CT to SimUS to SonoBridge at the same probe pose.
+00:00:00.000 --> 00:00:07.000
+The dataset includes 128,937 simulated liver views and 9,808 kidney views. Each retains its CT labels and probe pose.
 
-00:00:04.000 --> 00:00:07.700
-The virtual probe samples the skin over the liver to choose a scan plane.
+00:00:07.000 --> 00:00:09.757
+Skin sampling selects a liver view.
 
-00:00:07.700 --> 00:00:11.850
+00:00:09.757 --> 00:00:12.850
 The probe lowers until the central scanlines meet the skin.
 
-00:00:11.850 --> 00:00:14.000
+00:00:12.850 --> 00:00:15.000
 Two pulses illustrate incident, reflected and refracted rays.
 
-00:00:14.000 --> 00:00:17.350
-Organ context and fine structure come from the CT labels at the same probe pose. SimUS uses display gamma 0.5.
+00:00:15.000 --> 00:00:17.871
+CT supplies the organ and vessel labels. SimUS uses base gamma 0.5.
 
-00:00:17.350 --> 00:00:21.000
-Purple marks CT vessels with visibility above 0.5. The blue line traces the modeled shadow edge.
+00:00:17.871 --> 00:00:21.000
+Purple marks CT vessels with visibility above 0.5. Blue traces the shadow edge.
 
 00:00:21.000 --> 00:00:27.080
 SimUS is on the left. The middle wipe reveals the Schrödinger bridge output at the same probe pose.
@@ -37,10 +37,10 @@ The reference stays at λ = 1 as vessel contrast fades and returns in the adjust
 Same pose and λ = 1. Growing the left bone shadow by 120% raises the modeled shadow from 36% to 73% of the sector.
 
 00:00:51.000 --> 00:00:57.000
-Best anatomical match in 68% of blinded reader trials and the highest realism ratings. Lowest distribution distances to clinical US on liver and kidney, at 23.3 ms per image.
+Best anatomical match in 71.9% of liver trials and 61.0% of kidney trials. Realism scores averaged 3.80 and 4.11 out of 5.
 
 00:00:57.000 --> 00:00:58.600
 Realistic ultrasound with aligned CT labels and known probe poses.
 
 00:00:58.600 --> 00:01:00.000
-noseefood.github.io/us-sonobridge · Code and data coming soon.
+noseefood.github.io/us-sonobridge · Code and data upon acceptance.
