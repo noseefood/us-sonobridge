@@ -16,13 +16,13 @@ Two pulses illustrate incident, reflected and refracted rays.
 Organ context and fine structure come from the CT labels at the same probe pose. SimUS uses display gamma 0.5.
 
 00:00:17.350 --> 00:00:21.000
-Visibility withholds the fine structure where the simulation predicts shadow. Purple marks vessels with V > 0.5.
+Purple marks CT vessels with visibility above 0.5. The blue line traces the modeled shadow edge.
 
-00:00:21.000 --> 00:00:26.550
+00:00:21.000 --> 00:00:27.080
 SimUS is on the left. The middle wipe reveals the Schrödinger bridge output at the same probe pose.
 
-00:00:26.550 --> 00:00:33.000
-The moving scan on the right is an independent clinical training example. The two magnified regions are aligned.
+00:00:27.080 --> 00:00:33.000
+The two insets magnify the same liver boundary. The clinical scan on the right is an independent training example.
 
 00:00:33.000 --> 00:00:36.200
 The image updates with the known probe pose.
