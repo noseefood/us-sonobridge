@@ -36,11 +36,11 @@ The reference stays at λ = 1 as vessel contrast fades and returns in the adjust
 00:00:46.500 --> 00:00:51.000
 Both views start at the default setting. Widening one rib shadow by 20% increases modeled coverage from 37% to 43% of the sector.
 
-00:00:51.000 --> 00:00:57.000
+00:00:51.000 --> 00:00:57.050
 Best anatomical match in 71.9% of liver trials and 61.0% of kidney trials. Realism scores averaged 3.80 and 4.11 out of 5.
 
-00:00:57.000 --> 00:00:58.600
-Realistic ultrasound with aligned CT labels and known probe poses.
+00:00:57.050 --> 00:01:02.750
+Virtual robotic ultrasound acquisition for large-scale training.
 
-00:00:58.600 --> 00:01:00.000
+00:01:02.750 --> 00:01:05.000
 noseefood.github.io/us-sonobridge · Code and data upon acceptance.
