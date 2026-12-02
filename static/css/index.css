@@ -118,14 +118,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .footer-project > span { font-weight:650; color:#50465e; }
 .site-footer a { white-space:nowrap; }
 #chapter-menu summary { display:none; }
-.watch-thumbnail { width:76px; height:25px; flex:none; object-fit:contain; border-radius:4px; }
-.watch-thumbnail-frame { display:flex; flex:none; }
-.watch-icon { display:none; }
-.project-button.video-button:has(.watch-thumbnail) { padding-block:3px; }
 #overview-caption { padding:8px 15px 9px; color:#3d3546; font:500 16px/1.45 Inter,sans-serif; min-height:3.9em; }
 #overview-caption[hidden] { display:none; }
 /* Phones: the fan thumbnail does not fit beside the label, so the button shows the play icon instead. */
-@media(max-width:720px) { .watch-thumbnail-frame { display:none; } .watch-icon { display:block; } }
 #figure-dialog { width:min(1240px,calc(100vw - 32px)); max-width:none; max-height:calc(100svh - 24px); padding:0; overflow:auto; color:var(--text); background:#fff; border:1px solid #dcd4e9; border-radius:12px; box-shadow:0 30px 100px #22152e66; }
 #figure-dialog[open] { display:flex; flex-direction:column; }
 .figure-heading { display:flex; flex:none; align-items:center; gap:10px; padding:10px 14px 10px 19px; border-bottom:1px solid #ebe6f0; background:#faf9fc; }
@@ -227,6 +222,68 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
  .film-poster { width:min(100%,420px); }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+.overview-feature {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(260px, 342px);
+  align-items:center;
+  gap:clamp(28px, 4vw, 56px);
+  max-width:1000px;
+  margin:27px auto 0;
+}
+.overview-feature .publication-summary { max-width:none; margin:0; text-align:left; text-wrap:pretty; }
+.overview-feature .publication-links { justify-content:flex-start; margin-top:18px; gap:12px; }
+.overview-cover {
+  display:block;
+  position:relative;
+  width:100%;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #d5d2d3;
+  border-radius:9px;
+  background:#d5d6cd;
+  box-shadow:0 3px 12px #3934480b;
+}
+.overview-cover img { display:block; width:100%; height:auto; aspect-ratio:16/9; }
+.overview-cover:hover { border-color:#8f80b7; }
+.cover-action {
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:5px;
+  background:#243338ef;
+  color:#fff;
+  font:550 12px/1.35 Inter,sans-serif;
+}
+.cover-action .video-duration { border-color:#ffffff55; padding-left:6px; color:#f1f1ef; font-size:11px; }
+@media (max-width:800px) {
+  .overview-feature { grid-template-columns:minmax(0, 1fr) minmax(210px, 32%); gap:22px; }
+  .overview-feature .publication-links { flex-direction:row; }
+  .overview-feature .experience-links { display:flex; width:auto; }
+}
+@media (max-width:620px) {
+  .overview-feature {
+    grid-template-columns:max-content minmax(0, 1fr);
+    gap:13px 15px;
+    max-width:465px;
+    margin-top:20px;
+  }
+  .overview-feature .overview-text, .overview-feature .publication-links { display:contents; }
+  .overview-feature .publication-summary { grid-area:1 / 1 / 2 / 3; text-align:center; text-wrap:balance; }
+  .overview-feature .experience-links { grid-area:2 / 1; }
+  .overview-feature .resource-links { grid-area:3 / 1 / 4 / 3; justify-self:center; }
+  .overview-cover { grid-area:2 / 2; justify-self:end; max-width:295px; }
+  .cover-action { right:5px; bottom:5px; gap:5px; padding:4px 7px; }
+  .cover-action .watch-label { display:none; }
+  .cover-action .video-duration { display:inline; border:0; padding:0; }
+}
+@media (max-width:359px) {
+  .overview-feature { column-gap:9px; }
+}
 /* Results layout (2026-11-28): reader-study charts, full-width paper figures, dataset figures, ablation table. */
 .data-stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0 4px}
 .data-stats div{padding-left:12px;border-left:2px solid var(--accent-line)}

@@ -1,9 +1,9 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.320
+00:00:00.000 --> 00:00:03.700
 From labeled CT to realistic ultrasound. Each view retains its CT labels and probe pose.
 
-00:00:03.320 --> 00:00:07.000
+00:00:03.700 --> 00:00:07.000
 The dataset includes 128,937 simulated liver views and 9,808 kidney views.
 
 00:00:07.000 --> 00:00:10.650
