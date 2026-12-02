@@ -3,38 +3,38 @@ WEBVTT
 00:00:00.000 --> 00:00:07.000
 The dataset includes 128,937 simulated liver views and 9,808 kidney views. Each retains its CT labels and probe pose.
 
-00:00:07.000 --> 00:00:09.757
+00:00:07.000 --> 00:00:10.650
 Skin sampling selects a liver view.
 
-00:00:09.757 --> 00:00:12.850
+00:00:10.650 --> 00:00:14.350
 The probe lowers until the central scanlines meet the skin.
 
-00:00:12.850 --> 00:00:15.000
+00:00:14.350 --> 00:00:17.000
 Two pulses illustrate incident, reflected and refracted rays.
 
-00:00:15.000 --> 00:00:17.871
+00:00:17.000 --> 00:00:20.360
 CT supplies the organ and vessel labels. SimUS uses base gamma 0.5.
 
-00:00:17.871 --> 00:00:21.000
+00:00:20.360 --> 00:00:24.000
 Purple marks CT vessels with visibility above 0.5. Blue traces the shadow edge.
 
-00:00:21.000 --> 00:00:27.080
+00:00:24.000 --> 00:00:30.000
 SimUS is on the left. The middle wipe reveals the Schrödinger bridge output at the same probe pose.
 
-00:00:27.080 --> 00:00:33.000
+00:00:30.000 --> 00:00:34.000
 The two insets magnify the same liver boundary. The clinical scan on the right is an independent training example.
 
-00:00:33.000 --> 00:00:36.200
+00:00:34.000 --> 00:00:37.200
 The image updates with the known probe pose.
 
-00:00:36.200 --> 00:00:40.000
+00:00:37.200 --> 00:00:41.000
 Axial rotation reveals a different liver plane.
 
-00:00:40.000 --> 00:00:46.500
+00:00:41.000 --> 00:00:46.500
 The reference stays at λ = 1 as vessel contrast fades and returns in the adjusted view.
 
 00:00:46.500 --> 00:00:51.000
-Same pose and λ = 1. Growing the left bone shadow by 120% raises the modeled shadow from 36% to 73% of the sector.
+Both views start at the default setting. A +40% shadow setting increases modeled coverage from 37% to 50% of the sector.
 
 00:00:51.000 --> 00:00:57.000
 Best anatomical match in 71.9% of liver trials and 61.0% of kidney trials. Realism scores averaged 3.80 and 4.11 out of 5.
