@@ -12,41 +12,47 @@ Skin sampling selects a liver view.
 00:00:08.850 --> 00:00:12.480
 The probe lowers until the central scanlines meet the skin.
 
-00:00:12.480 --> 00:00:15.000
-Two pulses show reflection and refraction.
+00:00:12.480 --> 00:00:13.980
+A fan of rays leaves the probe.
 
-00:00:15.000 --> 00:00:17.880
+00:00:13.980 --> 00:00:16.000
+At the liver boundary, orange reflects and violet refracts.
+
+00:00:16.000 --> 00:00:18.880
 CT labels mark organs and vessels. SimUS display γ = 0.5.
 
-00:00:17.880 --> 00:00:21.000
+00:00:18.880 --> 00:00:22.000
 Purple marks vessels with V > 0.5. Blue marks the shadow edge.
 
-00:00:21.000 --> 00:00:28.250
-The insets show the same liver boundary as SimUS becomes SonoBridge output.
+00:00:22.000 --> 00:00:26.100
+Training uses unpaired clinical scans, sampled independently of each CT view.
 
-00:00:28.250 --> 00:00:32.000
-The clinical scan on the right is an unpaired example.
+00:00:26.100 --> 00:00:29.250
+SimUS and its refinement show the same liver boundary at the same probe pose.
 
-00:00:32.000 --> 00:00:35.200
+00:00:29.250 --> 00:00:33.000
+At inference, SonoBridge uses SimUS and its aligned CT anatomy.
+
+00:00:33.000 --> 00:00:36.200
 The view follows the probe as it translates and rotates.
 
-00:00:35.200 --> 00:00:39.000
+00:00:36.200 --> 00:00:40.000
 Liver refinement averaged 23.3 ms per view, including preprocessing.
 
-00:00:39.000 --> 00:00:44.500
+00:00:40.000 --> 00:00:45.500
 Lowering λ reduces vessel contrast. The reference stays at λ = 1.
 
-00:00:44.500 --> 00:00:49.000
+00:00:45.500 --> 00:00:50.000
 Widening one rib shadow by 20% changes modeled coverage from 37% to 43%.
 
-00:00:49.000 --> 00:00:51.400
+00:00:50.000 --> 00:00:52.400
 Best anatomical match · Liver 71.9%, kidney 61.0%
 
-00:00:51.400 --> 00:00:55.200
+00:00:52.400 --> 00:00:56.200
 Mean realism · Liver 3.80/5, kidney 4.11/5. Both led on all four distances.
 
-00:00:55.200 --> 00:00:59.950
+00:00:56.200 --> 00:01:00.950
 Robotic ultrasound acquisition for large-scale training.
 
-00:00:59.950 --> 00:01:03.000
+00:01:00.950 --> 00:01:04.000
 One probe descends, one slides, and one rotates in place.

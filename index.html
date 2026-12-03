@@ -69,17 +69,17 @@
             </div>
           </div>
         </div>
-        <button type="button" id="open-overview" class="overview-cover" data-open-overview aria-haspopup="dialog" aria-controls="video-dialog" aria-label="Watch the SonoBridge system video, 1 minute 3 seconds">
+        <button type="button" id="open-overview" class="overview-cover" data-open-overview aria-haspopup="dialog" aria-controls="video-dialog" aria-label="Watch the SonoBridge system video, 1 minute 4 seconds">
           <img src="static/video/overview-thumb.webp?v=441a4ee97eac" width="768" height="432" alt="">
-          <span class="cover-action" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" focusable="false"><path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor"/></svg><span class="watch-label">Watch video</span><span class="video-duration">1:03</span></span>
+          <span class="cover-action" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" focusable="false"><path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor"/></svg><span class="watch-label">Watch video</span><span class="video-duration">1:04</span></span>
         </button>
       </div>
     </div>
   </div>
   <dialog id="video-dialog" aria-labelledby="video-title">
     <div class="video-dialog-heading"><div><h2 id="video-title">SonoBridge · System video</h2><span>Labeled CT, simulated ultrasound and SonoBridge</span></div><button type="button" class="video-close" id="close-overview" aria-label="Close video"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
-    <video id="overview-video" controls playsinline preload="none" width="1920" height="1080" aria-label="63-second SonoBridge system video" data-src="static/video/sonobridge-overview.mp4?v=078e57fca053" data-mobile-src="static/video/sonobridge-overview-720.mp4?v=dde6d52ec69f" data-poster="static/video/overview-poster.jpg?v=0d5138aab8ff">
-      <track id="overview-cues" kind="captions" srclang="en" label="English" src="static/video/overview.en.vtt?v=98556049a394">
+    <video id="overview-video" controls playsinline preload="none" width="1920" height="1080" aria-label="64-second SonoBridge system video" data-src="static/video/sonobridge-overview.mp4?v=b095ac975409" data-mobile-src="static/video/sonobridge-overview-720.mp4?v=888ff5819817" data-poster="static/video/overview-poster.jpg?v=0d5138aab8ff">
+      <track id="overview-cues" kind="captions" srclang="en" label="English" src="static/video/overview.en.vtt?v=638c7b9fc3dc">
     </video>
     <p id="overview-caption" hidden></p>
     <details id="chapter-menu" open>
@@ -87,13 +87,13 @@
       <nav class="video-chapters" aria-label="Video chapters">
       <button type="button" data-time="0" aria-current="true"><span>0:00</span> From CT to ultrasound</button>
       <button type="button" data-time="6"><span>0:06</span> Virtual acquisition</button>
-      <button type="button" data-time="15"><span>0:15</span> Anatomical guidance</button>
-      <button type="button" data-time="21"><span>0:21</span> Ultrasound refinement</button>
-      <button type="button" data-time="32"><span>0:32</span> Probe motion and controls</button>
-      <button type="button" data-time="49"><span>0:49</span> Results</button>
+      <button type="button" data-time="16"><span>0:16</span> Anatomical guidance</button>
+      <button type="button" data-time="22"><span>0:22</span> Unpaired ultrasound refinement</button>
+      <button type="button" data-time="33"><span>0:33</span> Probe motion and controls</button>
+      <button type="button" data-time="50"><span>0:50</span> Results</button>
       </nav>
     </details>
-    <p id="video-error" hidden>The video could not be played. <a href="static/video/sonobridge-overview.mp4?v=078e57fca053">Open the video directly</a>.</p>
+    <p id="video-error" hidden>The video could not be played. <a href="static/video/sonobridge-overview.mp4?v=b095ac975409">Open the video directly</a>.</p>
   </dialog>
 </section>
 
@@ -524,7 +524,7 @@
         <img src="static/video/overview-thumb.webp?v=441a4ee97eac" alt="" width="768" height="432" loading="lazy" decoding="async">
         <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20"><path d="m6 3 10 7-10 7z" fill="currentColor"/></svg></span>
       </button>
-      <div><h3>System video</h3><p>1 min 3 s · 1080p</p><a class="download-link" href="static/video/sonobridge-overview.mp4?v=078e57fca053" download="SonoBridge-system-video.mp4">Download MP4 <span aria-hidden="true">↓</span></a></div>
+      <div><h3>System video</h3><p>1 min 4 s · 1080p</p><a class="download-link" href="static/video/sonobridge-overview.mp4?v=b095ac975409" download="SonoBridge-system-video.mp4">Download MP4 <span aria-hidden="true">↓</span></a></div>
     </div>
     <div class="release-resource"><h3>Research code and data</h3><p>The code and the associated dataset will be released upon acceptance: the acquisition and refinement code, simulated ultrasound images, aligned anatomical labels and probe poses.</p></div>
   </div>
@@ -536,6 +536,6 @@
   <nav aria-label="Research institutions"><a href="https://www.cs.cit.tum.de/en/camp/start/">CAMP</a><a href="https://mcml.ai/">MCML</a><a href="https://mech.hku.hk/">HKU Mechanical Engineering</a></nav>
   <div class="footer-meta"><span>Updated <time datetime="2026-11-29">29 Nov 2026</time></span><a href="#top">Back to top ↑</a></div>
 </footer>
-<noscript><p class="no-script">Enable JavaScript to use the interactive demo. <a href="static/video/sonobridge-overview.mp4?v=078e57fca053">Watch the system video</a>.</p></noscript>
+<noscript><p class="no-script">Enable JavaScript to use the interactive demo. <a href="static/video/sonobridge-overview.mp4?v=b095ac975409">Watch the system video</a>.</p></noscript>
 </body>
 </html>
