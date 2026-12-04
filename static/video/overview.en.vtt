@@ -48,14 +48,23 @@ Widening one rib shadow by 20% changes modeled coverage from 37% to 43%.
 00:00:50.000 --> 00:00:52.400
 Best anatomical match · Liver 71.9%, kidney 61.0%
 
-00:00:52.400 --> 00:00:56.200
+00:00:52.400 --> 00:00:54.450
 Mean realism · Liver 3.80/5, kidney 4.11/5. Both led on all four distances.
 
-00:00:56.200 --> 00:01:00.950
-Robotic ultrasound acquisition for large-scale training.
+00:00:54.450 --> 00:00:56.350
+The SonoBridge workstation runs in NVIDIA Isaac Sim.
 
-00:01:00.950 --> 00:01:04.000
-One probe descends, one slides, and one rotates in place.
+00:00:56.350 --> 00:00:58.120
+“US on plane” projects the moving scan.
 
-00:01:04.000 --> 00:01:10.000
+00:00:58.120 --> 00:01:00.600
+Inspect the shadow, visibility and vessel maps.
+
+00:01:00.600 --> 00:01:04.250
+Multiple robots acquire labeled views at different probe poses.
+
+00:01:04.250 --> 00:01:08.800
+Upon acceptance, we will open-source this environment and release the dataset.
+
+00:01:08.800 --> 00:01:15.000
 Authors · Xuesong Li, Zhongliang Jiang, Yuelin Zhang, Qingpeng Ding, Shing Shin Cheng, Nassir Navab, and Yuan Bi.
