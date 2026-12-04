@@ -6,6 +6,7 @@
   <title>SonoBridge: Anatomy-Conditioned Schrödinger Bridge for Unpaired CT-to-Ultrasound Synthesis</title>
   <meta name="description" content="SonoBridge synthesizes ultrasound from labeled CT and unpaired clinical scans. Explore the liver and kidney demo and compare anatomical match and image realism in a blinded reader study.">
   <meta name="keywords" content="SonoBridge, ultrasound synthesis, CT, anatomical conditioning, Schrödinger bridge">
+  <meta name="author" content="Xuesong Li, Zhongliang Jiang, Yuelin Zhang, Qingpeng Ding, Shing Shin Cheng, Nassir Navab, Yuan Bi">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SonoBridge: Anatomy-Conditioned Schrödinger Bridge for Unpaired CT-to-Ultrasound Synthesis">
   <meta property="og:description" content="Move a virtual probe through liver and kidney CT anatomy, then see how readers judged the realism and anatomical correspondence of the synthesized views.">
@@ -21,7 +22,7 @@
   <link rel="icon" type="image/x-icon" href="static/images/ultrasound_icon.ico">
   <link rel="preload" href="static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/fonts.css">
-  <link rel="stylesheet" href="static/css/index.css?v=dab11e3e22d8">
+  <link rel="stylesheet" href="static/css/index.css?v=f540a4bc36f2">
   <link rel="stylesheet" href="static/css/demo.css?v=7a125b5583de">
   <script defer src="static/js/nav.js?v=29"></script>
   <script type="module" src="static/js/page.js?v=a05486ff99fd"></script>
@@ -43,16 +44,34 @@
     <div class="hero-copy">
       <h1 class="publication-title" id="paper-title"><span class="project-name">SonoBridge:</span> <span class="keep-word">Anatomy-Conditioned</span> Schrödinger Bridge for Unpaired <span class="title-subject"><span class="keep-word">CT-to-Ultrasound</span> Synthesis</span></h1>
       <div class="publication-authors">
-        <span class="author-block"><a href="https://www.linkedin.com/in/xuesong-li-robo/" target="_blank" rel="noopener">Xuesong Li</a><sup>a,b</sup>,</span>
-        <span class="author-block"><a href="https://mech.hku.hk/academic-staff/jiang-z-l/" target="_blank" rel="noopener">Zhongliang Jiang</a><sup>c</sup>,</span>
-        <span class="author-block"><a href="https://www.professoren.tum.de/navab-nassir" target="_blank" rel="noopener">Nassir Navab</a><sup>a,b</sup>,</span>
-        <span class="author-block">and <a href="https://www.cs.cit.tum.de/camp/members/yuan-bi/" target="_blank" rel="noopener">Yuan Bi</a><sup>a,b</sup></span>
+        <span class="author-block"><a href="https://www.linkedin.com/in/xuesong-li-robo/" target="_blank" rel="noopener">Xuesong Li</a></span>
+        <span class="author-block"><a href="https://mech.hku.hk/academic-staff/jiang-z-l/" target="_blank" rel="noopener">Zhongliang Jiang</a></span>
+        <span class="author-block"><a href="https://piecezhang.github.io/" target="_blank" rel="noopener">Yuelin Zhang</a></span>
+        <span class="author-block"><a href="https://sites.google.com/view/surgicalroboticslab/people#h.p_LUjkNSvHrG43_l" target="_blank" rel="noopener">Qingpeng Ding</a></span>
+        <span class="author-block"><a href="https://research.cuhk.edu.hk/en/persons/shing-shin-cheng/" target="_blank" rel="noopener">Shing Shin Cheng</a></span>
+        <span class="author-block"><a href="https://www.professoren.tum.de/navab-nassir" target="_blank" rel="noopener">Nassir Navab</a></span>
+        <span class="author-block"><a href="https://www.cs.cit.tum.de/camp/members/yuan-bi/" target="_blank" rel="noopener">Yuan Bi</a></span>
       </div>
       <div class="publication-affiliations">
-        <span class="affiliation-block"><sup>a</sup>CAMP, Technical University of Munich</span>
-        <span class="affiliation-block"><sup>b</sup>Munich Center for Machine Learning</span>
-        <span class="affiliation-block"><sup>c</sup>The University of Hong Kong</span>
+        <span class="affiliation-block"><abbr title="Chair for Computer Aided Medical Procedures and Augmented Reality, Technical University of Munich">CAMP, TUM</abbr></span>
+        <span class="affiliation-block"><abbr title="Munich Center for Machine Learning">MCML</abbr></span>
+        <span class="affiliation-block"><abbr title="The University of Hong Kong">HKU</abbr></span>
+        <span class="affiliation-block"><abbr title="The Chinese University of Hong Kong">CUHK</abbr></span>
       </div>
+      <details class="author-details" id="affiliations">
+        <summary>Full affiliations</summary>
+        <div class="author-details-body">
+          <dl>
+            <dt>Xuesong Li, Nassir Navab and Yuan Bi</dt>
+            <dd>Chair for Computer Aided Medical Procedures and Augmented Reality (CAMP), Technical University of Munich, and Munich Center for Machine Learning (MCML)</dd>
+            <dt>Zhongliang Jiang</dt>
+            <dd>Department of Mechanical Engineering, The University of Hong Kong</dd>
+            <dt>Yuelin Zhang, Qingpeng Ding and Shing Shin Cheng</dt>
+            <dd>Department of Mechanical and Automation Engineering, The Chinese University of Hong Kong</dd>
+          </dl>
+          <p>Shing Shin Cheng is also affiliated with the T Stone Robotics Institute, the Shun Hing Institute of Advanced Engineering, and the Multi-Scale Medical Robotics Center.</p>
+        </div>
+      </details>
       <div class="overview-feature">
         <div class="overview-text">
           <p class="publication-summary">SonoBridge turns labeled CT into ultrasound views with known 3D probe poses and aligned labels. It learns tissue appearance from unpaired clinical scans and uses simulated shadows to guide where fine structures appear.</p>
@@ -69,17 +88,17 @@
             </div>
           </div>
         </div>
-        <button type="button" id="open-overview" class="overview-cover" data-open-overview aria-haspopup="dialog" aria-controls="video-dialog" aria-label="Watch the SonoBridge system video, 1 minute 4 seconds">
+        <button type="button" id="open-overview" class="overview-cover" data-open-overview aria-haspopup="dialog" aria-controls="video-dialog" aria-label="Watch the SonoBridge system video, 1 minute 10 seconds">
           <img src="static/video/overview-thumb.webp?v=441a4ee97eac" width="768" height="432" alt="">
-          <span class="cover-action" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" focusable="false"><path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor"/></svg><span class="watch-label">Watch video</span><span class="video-duration">1:04</span></span>
+          <span class="cover-action" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" focusable="false"><path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor"/></svg><span class="watch-label">Watch video</span><span class="video-duration">1:10</span></span>
         </button>
       </div>
     </div>
   </div>
   <dialog id="video-dialog" aria-labelledby="video-title">
     <div class="video-dialog-heading"><div><h2 id="video-title">SonoBridge · System video</h2><span>Labeled CT, simulated ultrasound and SonoBridge</span></div><button type="button" class="video-close" id="close-overview" aria-label="Close video"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
-    <video id="overview-video" controls playsinline preload="none" width="1920" height="1080" aria-label="64-second SonoBridge system video" data-src="static/video/sonobridge-overview.mp4?v=b095ac975409" data-mobile-src="static/video/sonobridge-overview-720.mp4?v=888ff5819817" data-poster="static/video/overview-poster.jpg?v=0d5138aab8ff">
-      <track id="overview-cues" kind="captions" srclang="en" label="English" src="static/video/overview.en.vtt?v=638c7b9fc3dc">
+    <video id="overview-video" controls playsinline preload="none" width="1920" height="1080" aria-label="70-second SonoBridge system video" data-src="static/video/sonobridge-overview.mp4?v=616cf71f29d4" data-mobile-src="static/video/sonobridge-overview-720.mp4?v=496de441f723" data-poster="static/video/overview-poster.jpg?v=0d5138aab8ff">
+      <track id="overview-cues" kind="captions" srclang="en" label="English" src="static/video/overview.en.vtt?v=59b0dcc8d84c">
     </video>
     <p id="overview-caption" hidden></p>
     <details id="chapter-menu" open>
@@ -93,7 +112,7 @@
       <button type="button" data-time="50"><span>0:50</span> Results</button>
       </nav>
     </details>
-    <p id="video-error" hidden>The video could not be played. <a href="static/video/sonobridge-overview.mp4?v=b095ac975409">Open the video directly</a>.</p>
+    <p id="video-error" hidden>The video could not be played. <a href="static/video/sonobridge-overview.mp4?v=616cf71f29d4">Open the video directly</a>.</p>
   </dialog>
 </section>
 
@@ -531,7 +550,7 @@
         <img src="static/video/overview-thumb.webp?v=441a4ee97eac" alt="" width="768" height="432" loading="lazy" decoding="async">
         <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20"><path d="m6 3 10 7-10 7z" fill="currentColor"/></svg></span>
       </button>
-      <div><h3>System video</h3><p>1 min 4 s · 1080p</p><a class="download-link" href="static/video/sonobridge-overview.mp4?v=b095ac975409" download="SonoBridge-system-video.mp4">Download MP4 <span aria-hidden="true">↓</span></a></div>
+      <div><h3>System video</h3><p>1 min 10 s · 1080p</p><a class="download-link" href="static/video/sonobridge-overview.mp4?v=616cf71f29d4" download="SonoBridge-system-video.mp4">Download MP4 <span aria-hidden="true">↓</span></a></div>
     </div>
     <div class="release-resource">
       <h3>Manuscript, code and data</h3>
@@ -547,9 +566,9 @@
 </main>
 <footer class="site-footer">
   <div class="footer-project"><span>SonoBridge</span><a href="mailto:xuesong.li@tum.de">Contact Xuesong Li</a></div>
-  <nav aria-label="Research institutions"><a href="https://www.cs.cit.tum.de/en/camp/start/">CAMP</a><a href="https://mcml.ai/">MCML</a><a href="https://mech.hku.hk/">HKU Mechanical Engineering</a></nav>
-  <div class="footer-meta"><span>Updated <time datetime="2026-11-29">29 Nov 2026</time></span><a href="#top">Back to top ↑</a></div>
+  <nav aria-label="Research institutions"><a href="https://www.cs.cit.tum.de/en/camp/start/">CAMP</a><a href="https://mcml.ai/">MCML</a><a href="https://mech.hku.hk/">HKU Mechanical Engineering</a><a href="https://www4.mae.cuhk.edu.hk/">CUHK Mechanical and Automation Engineering</a></nav>
+  <div class="footer-meta"><span>Updated <time datetime="2026-12-04">4 Dec 2026</time></span><a href="#top">Back to top ↑</a></div>
 </footer>
-<noscript><p class="no-script">Enable JavaScript to use the interactive demo. <a href="static/video/sonobridge-overview.mp4?v=b095ac975409">Watch the system video</a>.</p></noscript>
+<noscript><p class="no-script">Enable JavaScript to use the interactive demo. <a href="static/video/sonobridge-overview.mp4?v=616cf71f29d4">Watch the system video</a>.</p></noscript>
 </body>
 </html>

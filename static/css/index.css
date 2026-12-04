@@ -26,6 +26,24 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .publication-authors sup,.publication-affiliations sup{margin-left:2px;color:#8c819d;font-size:.7em;line-height:0;vertical-align:super}
 .publication-affiliations{max-width:1040px;margin:auto;color:#82798e;font-size:12px;line-height:1.9}
 .affiliation-block{display:inline-block;margin:0 9px}.publication-affiliations sup{margin-right:3px}
+.hero-copy .publication-authors { text-wrap:balance; line-height:1.55; }
+.publication-authors .author-block { margin:0 clamp(5px,.7vw,10px); }
+.hero-copy .publication-affiliations { display:flex; flex-wrap:wrap; justify-content:center; gap:0 12px; line-height:1.6; }
+.publication-affiliations .affiliation-block { display:inline-flex; align-items:center; gap:12px; margin:0; }
+.publication-affiliations .affiliation-block + .affiliation-block::before { content:""; width:3px; height:3px; border-radius:50%; background:#aaa1b6; }
+.publication-affiliations abbr { text-decoration:none; }
+.author-details { margin:6px auto 0; max-width:790px; font-size:15px; line-height:1.55; }
+.author-details summary { width:fit-content; max-width:100%; margin:auto; padding:4px 2px; color:#65527e; cursor:pointer; }
+.author-details summary:hover,.author-details summary:focus-visible { text-decoration:underline; text-underline-offset:3px; }
+.author-details-body { margin:9px auto 0; padding:14px 18px; text-align:left; color:#51495c; background:#f6f3f9; border-radius:8px; }
+.author-details dl { margin:0; }
+.author-details dt { font-weight:600; color:#42394e; }
+.author-details dt:not(:first-child) { margin-top:10px; }
+.author-details dd { margin:2px 0 0; }
+.author-details p { margin:10px 0 0; }
+@media(max-width:620px) {
+ .hero-copy .publication-affiliations,.publication-affiliations .affiliation-block { gap:6px; }
+}
 .publication-summary{max-width:790px;margin:20px auto 0;color:#655d72;font-size:16px;line-height:1.7;text-wrap:balance}
 .publication-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:19px;margin-top:27px}
 .resource-links,.experience-links { display:flex; align-items:center; justify-content:center; }
