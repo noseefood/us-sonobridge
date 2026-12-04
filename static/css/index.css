@@ -24,7 +24,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .publication-authors{margin:25px 0 7px;font-size:16px;color:#787083;line-height:1.8}
 .author-block{display:inline-block;margin:0 3px}.publication-authors a{font-weight:550;color:#69578d}.publication-authors a:hover{text-decoration:underline;text-underline-offset:4px}
 .hero-copy .publication-authors { text-wrap:balance; line-height:1.55; }
-.publication-authors .author-block { margin:0 clamp(5px,.7vw,10px); }
+.publication-authors .author-block { margin:0 clamp(3px,.5vw,5px); white-space:nowrap; }
+.author-block sup,.author-details sup {
+  color:#665579;
+  font-size:max(11px,.64em);
+  font-weight:550;
+  line-height:0;
+  vertical-align:super;
+}
+.author-block sup { margin-inline-start:.13em; }
+.author-details sup { margin-inline-end:.22em; }
 .author-details { max-width:1000px; margin:0 auto; }
 .publication-affiliations {
   display:flex;
@@ -74,7 +83,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .affiliation-people { grid-area:people; color:#624e7a; font-weight:550; }
 .affiliation-units { grid-area:units; color:var(--text-body); }
 .affiliation-note { margin:0; padding:11px 0 13px; color:#685f72; font-size:14px; line-height:1.55; }
-@media (max-width:1020px) {
+@media (max-width:1060px) {
   .affiliation-long { display:none; }
   .affiliation-short { display:inline; }
 }
@@ -83,6 +92,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   .affiliation-list > div { grid-template-columns:1fr; grid-template-areas:"institution" "people" "units"; gap:4px; }
   .publication-affiliations { font-size:15.5px; }
   .affiliation-block + .affiliation-block { margin-inline-start:8px; padding-inline-start:8px; }
+}
+@media (max-width:360px) {
+  .publication-affiliations { width:100%; justify-content:space-between; padding-inline:0; }
+  .affiliation-block + .affiliation-block { margin:0; padding:0; border:0; }
+  .publication-affiliations::after { margin-inline:0 2px; }
 }
 .publication-summary{max-width:790px;margin:20px auto 0;color:#655d72;font-size:16px;line-height:1.7;text-wrap:balance}
 .publication-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:19px;margin-top:27px}
