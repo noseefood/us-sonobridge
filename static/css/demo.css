@@ -112,6 +112,25 @@
 .reset-button { flex:none; min-height:36px; padding:4px; background:transparent; border:0; }
 .reset-button span { margin-right:3px; }
 .demo-caption { font-size:14px; color:var(--demo-muted); line-height:1.5; margin:12px 2px 0; }
+.workstation-feature {
+  display:grid;
+  grid-template-columns:minmax(0, .66fr) minmax(0, 1.34fr);
+  align-items:center;
+  gap:clamp(24px, 4vw, 58px);
+  max-width:1320px;
+  margin:clamp(26px, 3.5vw, 46px) auto 0;
+  padding-top:clamp(20px, 2.5vw, 34px);
+  border-top:1px solid var(--demo-line);
+}
+.workstation-copy h3 { margin:0; color:var(--text); font-size:clamp(22px, 2.2vw, 29px); font-weight:550; line-height:1.2; letter-spacing:-.03em; text-wrap:balance; }
+.workstation-copy p { margin:12px 0 0; max-width:44ch; color:var(--demo-muted); font-size:16px; line-height:1.6; }
+.workstation-copy .workstation-release { color:var(--demo-ink); font-weight:550; }
+.workstation-feature .figure-preview { padding:24px 5px 5px; }
+.workstation-feature .figure-preview img { border-radius:4px; }
+@media (max-width:760px) {
+  .workstation-feature { grid-template-columns:minmax(0, 1fr); gap:16px; }
+  .workstation-copy p { max-width:64ch; margin-top:8px; }
+}
 .explorer button:disabled,.demo-actions button:disabled,.control-group input:disabled,.guidance-toggle:has(input:disabled) { opacity:.5; cursor:default; }
 
 .viewer-expanded { overflow:hidden; }

@@ -23,7 +23,7 @@
   <link rel="preload" href="static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/fonts.css">
   <link rel="stylesheet" href="static/css/index.css?v=f540a4bc36f2">
-  <link rel="stylesheet" href="static/css/demo.css?v=7a125b5583de">
+  <link rel="stylesheet" href="static/css/demo.css?v=7e9aec06ce4a">
   <script defer src="static/js/nav.js?v=29"></script>
   <script type="module" src="static/js/page.js?v=a05486ff99fd"></script>
   <script type="module" src="static/js/figures.js?v=e0893b3c3923"></script>
@@ -170,6 +170,20 @@
   </div>
   <p class="demo-caption"><span id="display-note" hidden></span> The patient outline is illustrative.</p>
  </div>
+ <section id="isaac-lab" class="workstation-feature" aria-labelledby="workstation-heading">
+  <div class="workstation-copy">
+   <h3 id="workstation-heading">Robotic ultrasound in NVIDIA Isaac Lab</h3>
+   <p>The workstation supports liver and kidney scans with a Franka FR3 or KUKA arm. Moving or tilting the convex probe updates the ultrasound view and its aligned anatomical labels.</p>
+   <p class="workstation-release">We will open-source this environment upon acceptance.</p>
+  </div>
+  <figure class="paper-figure">
+   <a class="figure-preview" href="static/images/isaac-lab-workstation-full.webp?v=8f01f4902323" data-figure-title="SonoBridge workstation in Isaac Lab" aria-label="Enlarge the Isaac Lab workstation screenshot" aria-haspopup="dialog" aria-describedby="workstation-caption">
+    <img src="static/images/isaac-lab-workstation-800.webp?v=6ba2b7c4ca6d" srcset="static/images/isaac-lab-workstation-800.webp?v=6ba2b7c4ca6d 800w, static/images/isaac-lab-workstation-1440.webp?v=cafcb0f4d474 1440w" sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 760px) calc(100vw - 68px), (max-width: 1376px) calc(65vw - 44px), 836px" width="2494" height="1340" alt="A Franka FR3 holds a probe against CT-derived abdominal anatomy. Four aligned images appear below the robot, with the scan controls on the right." loading="lazy" decoding="async">
+    <span class="enlarge-label" aria-hidden="true">Enlarge <span>⤢</span></span>
+   </a>
+   <figcaption id="workstation-caption">A liver scan in the workstation. From left to right, the imaging panels show the CT slice, anatomical labels, simulated ultrasound, and SonoBridge output at the same probe pose.</figcaption>
+  </figure>
+ </section>
 </section>
 <section id="method" class="project-section" aria-labelledby="method-heading">
   <h2 class="section-heading" id="method-heading">Method</h2>
@@ -554,7 +568,7 @@
     </div>
     <div class="release-resource">
       <h3>Manuscript, code and data</h3>
-      <p>We submitted the manuscript on <time datetime="2026-12-01">1 December 2026</time>. Upon acceptance, we will release the acquisition and refinement code with the simulator settings and scan profiles. The dataset will include simulated ultrasound images, aligned anatomical labels, and probe poses.</p>
+      <p>We submitted the manuscript on <time datetime="2026-12-01">1 December 2026</time>. Upon acceptance, we will open-source our <a href="#isaac-lab">Isaac Lab environment for robotic ultrasound</a> and the acquisition and refinement code, including the simulator settings and scan profiles. The dataset will include simulated ultrasound images, aligned anatomical labels, and probe poses.</p>
       <details class="metric-group" id="study-details">
         <summary>Funding and ethics approval</summary>
         <p>The Multi-Scale Medical Robotics Center, AIR@InnoHK, Hong Kong, supported this work. The Technical University of Munich Institutional Review Board approved the study (2022-87-S-KK). The research followed the Declaration of Helsinki.</p>
