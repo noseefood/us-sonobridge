@@ -23,10 +23,10 @@
   <link rel="preload" href="static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/fonts.css">
   <link rel="stylesheet" href="static/css/index.css?v=663057b88a3d">
-  <link rel="stylesheet" href="static/css/demo.css?v=7e9aec06ce4a">
+  <link rel="stylesheet" href="static/css/demo.css?v=e35613ba5a40">
   <script defer src="static/js/nav.js?v=29"></script>
-  <script type="module" src="static/js/page.js?v=925addadfac0"></script>
-  <script type="module" src="static/js/figures.js?v=1462fbdbe914"></script>
+  <script type="module" src="static/js/page.js?v=5c06301a8d8a"></script>
+  <script type="module" src="static/js/figures.js?v=b819462f4359"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -147,7 +147,11 @@
      <div class="scene-bottom"><div class="scene-caption"><span id="scene-context">Liver 1 · Supine</span></div><div class="anatomy-legend"><span><i class="liver-swatch"></i>Liver</span><span><i class="kidney-swatch"></i>Kidneys</span><span><i class="plane-swatch"></i>Imaging plane</span></div></div>
     </div>
     <div class="ultrasound-panel">
-     <div class="image-toolbar"><div class="image-tabs" role="group" aria-label="Ultrasound image display"><button type="button" disabled aria-pressed="true" data-view="output">SonoBridge</button><button type="button" disabled aria-pressed="false" data-view="label" title="Compare the anatomical label map with SonoBridge">Label map</button><button type="button" disabled aria-pressed="false" data-view="ct" title="Compare the CT slice with SonoBridge">CT</button></div><label class="guidance-toggle"><input id="guidance-toggle" type="checkbox" disabled><span id="overlay-label">Visibility &amp; vessels</span></label></div>
+     <div class="image-toolbar">
+      <div class="image-tabs" role="group" aria-label="Ultrasound image display"><button type="button" disabled aria-pressed="true" data-view="output">SonoBridge</button><button type="button" disabled aria-pressed="false" data-view="label" title="Compare the anatomical label map with SonoBridge">Label map</button><button type="button" disabled aria-pressed="false" data-view="ct" title="Compare the CT slice with SonoBridge">CT</button></div>
+      <select id="image-mode-picker" aria-label="Ultrasound image display" disabled><option value="output">SonoBridge</option><option value="label">Label map</option><option value="ct">CT</option></select>
+      <label class="guidance-toggle"><input id="guidance-toggle" type="checkbox" disabled><span id="overlay-label">Visibility &amp; vessels</span></label>
+     </div>
      <div class="image-stage">
       <div class="image-wrap" id="image-wrap">
        <canvas id="us-canvas" width="1024" height="744" aria-label="SonoBridge ultrasound output"></canvas>
@@ -158,18 +162,22 @@
       <div class="image-loading" id="image-loading"><span class="loading-ring"></span><span>Loading ultrasound</span></div>
      </div>
      <div class="label-legend" id="label-legend" role="list" aria-label="Label-map colors" hidden></div>
-     <div class="image-meta" id="image-meta"><span id="scan-specs">3.4 MHz · 180 mm depth</span><div id="guidance-key" hidden><span><i class="shadow-key"></i>Shadow boundary</span><span><i class="structure-key"></i><span id="structure-label">Visible vessels</span></span></div></div>
+     <div class="image-meta" id="image-meta"><span id="scan-specs" title="Probe frequency and imaging depth"><span id="scan-values">3.4 MHz · 180 mm</span><span class="depth-word"> depth</span></span><div id="guidance-key" hidden><span><i class="shadow-key"></i>Shadow boundary</span><span><i class="structure-key"></i><span id="structure-label">Visible vessels</span></span></div></div>
     </div>
    </div>
    <div class="controls-bar">
-    <fieldset class="control-pair"><legend>Probe pose</legend><div class="slider-pair">
+    <div class="control-tabs" role="tablist" aria-label="Demo controls" hidden>
+     <button type="button" role="tab" id="pose-tab" aria-controls="pose-controls" aria-selected="true">Probe pose</button>
+     <button type="button" role="tab" id="appearance-tab" aria-controls="appearance-controls" aria-selected="false" tabindex="-1">Appearance</button>
+    </div>
+    <div class="control-pane" id="pose-controls"><fieldset class="control-pair"><legend>Probe pose</legend><div class="slider-pair">
     <div class="control-group"><div class="control-heading"><label for="position">Scan position</label><output id="position-value" for="position">0 mm</output></div><input type="range" id="position" min="0" max="32" step="1" value="16" disabled><div class="range-labels"><span id="position-min">−20 mm</span><span id="position-max">+20 mm</span></div></div>
     <div class="control-group"><div class="control-heading"><label for="rotation">Probe rotation</label><output id="rotation-value" for="rotation">0°</output></div><input type="range" id="rotation" min="0" max="12" step="1" value="6" disabled><div class="range-labels"><span id="rotation-min">−24°</span><span id="rotation-max">+24°</span></div></div>
-    </div></fieldset>
-    <fieldset class="control-pair"><legend>Image appearance</legend><div class="slider-pair">
+    </div></fieldset></div>
+    <div class="control-pane" id="appearance-controls"><fieldset class="control-pair"><legend>Image appearance</legend><div class="slider-pair">
     <div class="control-group appearance-control"><div class="control-heading"><label for="shadow" title="Change the area of the modeled shadow">Shadow editing</label><output id="shadow-value" for="shadow">0%</output></div><input type="range" id="shadow" min="0" max="4" step="1" value="2" aria-valuetext="0%" disabled><div class="range-labels"><span id="shadow-min">−40%</span><span id="shadow-max">+40%</span></div></div>
     <div class="control-group appearance-control"><div class="control-heading"><label for="detail">Fine-structure weight&nbsp;λ</label><output id="detail-value" for="detail">1.00</output></div><input type="range" id="detail" min="0" max="4" step="1" value="4" disabled><div class="range-labels"><span>0.00</span><span>1.00</span></div></div>
-    </div></fieldset>
+    </div></fieldset></div>
    </div>
    <div class="explorer-footer">
     <p id="demo-status" role="status">Loading the liver demo…</p>
@@ -543,7 +551,7 @@
     <div class="block-copy">
       <h3>Control at a fixed pose</h3>
       <p id="control-caption">Because the anatomy and the visibility are explicit inputs, SonoBridge can be steered at inference without retraining. Raising the fine-structure weight λ from 0 to 1 increases the mean vessel contrast from 0.015 to 0.154 across the 1,200 liver test views, while the rest of the output barely changes (mean absolute change outside the fine structure at most 0.030). Shadows are edited likewise: enlarging the left bone shadow extends it from 36% to 73% of the sector, and the output darkens there while the vessels inside it fade.</p>
-      <a class="demo-jump" href="#interactive" data-demo-case="liver" data-demo-focus="detail">Try λ and shadow editing in the demo <span aria-hidden="true">↑</span></a>
+      <a class="demo-jump" href="#appearance-controls">Try λ and shadow editing in the demo <span aria-hidden="true">↑</span></a>
     </div>
     <figure class="paper-figure result-figure">
       <a class="figure-preview" href="static/images/liver-appearance-control.webp?v=de7015d4a39b" data-figure-title="Fig. 8 · Control at a fixed liver pose" aria-haspopup="dialog" aria-label="Enlarge Figure 8" aria-describedby="control-figcaption">

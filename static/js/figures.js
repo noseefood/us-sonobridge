@@ -210,12 +210,3 @@ if (compareRoot) {
   retry.addEventListener('click', loadComparison);
   whenNear(compareRoot.closest('section') || compareRoot, loadComparison);
 }
-
-// "Try it in the demo": select the demo case and focus its control once the page has scrolled there.
-for (const link of document.querySelectorAll('[data-demo-case]')) {
-  link.addEventListener('click', () => {
-    const button = document.querySelector(`[data-case-key="${link.dataset.demoCase}"]`);
-    if (button && button.getAttribute('aria-pressed') !== 'true' && !button.disabled) button.click();
-    setTimeout(() => document.getElementById(link.dataset.demoFocus)?.focus({ preventScroll: true }), 700);
-  });
-}

@@ -1,12 +1,12 @@
 // Load the viewer near the viewport; the overview video loads only on request.
 const demo = document.getElementById('interactive');
-let demoStarted = false;
+let demoModule;
 function loadDemo() {
-  if (demoStarted) return;
-  demoStarted = true;
-  import('./demo.js?v=ad0c4296267c').catch(() => {
+  demoModule ??= import('./demo.js?v=24c0df980808').catch(() => {
+    demoModule = null;
     document.getElementById('demo-status').textContent = 'The demo could not be loaded. Please reload to try again.';
   });
+  return demoModule;
 }
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
@@ -22,6 +22,25 @@ if ('IntersectionObserver' in window) {
   } else observeViewer();
 } else loadDemo();
 document.querySelectorAll('a[href="#interactive"]').forEach(link => link.addEventListener('click', loadDemo));
+
+function followDemoLink() {
+  if (location.hash === '#appearance-controls') loadDemo().then(module => module?.openAppearanceControls());
+  if (location.hash === '#interactive') loadDemo().then(module => module?.restoreLinkedCase());
+}
+let navigationFrame;
+function readDemoLocation() {
+  cancelAnimationFrame(navigationFrame);
+  navigationFrame = requestAnimationFrame(followDemoLink);
+}
+window.addEventListener('popstate', readDemoLocation);
+window.addEventListener('hashchange', readDemoLocation);
+document.querySelector('.demo-jump[href="#appearance-controls"]').addEventListener('click', event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  if (location.hash !== '#appearance-controls') history.pushState(history.state, '', '#appearance-controls');
+  followDemoLink();
+});
+followDemoLink();
 
 const dialog = document.getElementById('video-dialog');
 const video = document.getElementById('overview-video');

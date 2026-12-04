@@ -12,14 +12,14 @@ const datasets = {
  kidney: {organ:'kidney', label:'Kidney', posture:'prone', structure:'medulla', note:'Kidney ultrasound uses local texture blending to soften the gray rim.'}
 };
 const requestedCase=new URLSearchParams(location.search).get('case');
-let activeCase=Object.hasOwn(datasets,requestedCase)?requestedCase:'liver';
+let activeCase=location.hash !== '#appearance-controls' && Object.hasOwn(datasets,requestedCase) ? requestedCase : 'liver';
 let datasetGeneration=0,switching=false,wideView=false,environment,anatomyAsset;
 const manifests=new Map(),anatomies=new Map();
 const inputs = ['position','rotation','shadow','detail'].map($);
 const caseButtons = [...document.querySelectorAll('.organ-picker button')];
 const canvas = $('us-canvas'), ctx = canvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let manifest, current, transition, generation = 0, sceneUnavailable = false;
+let manifest, current, transition, generation = 0, sceneUnavailable = false, sceneLoad;
 let displayMode='output', showGuidance=false, scanning=false, scanDirection=1, sweep=null;
 let renderer, scene, camera, orbit, asset, fan, fanGroup, robotNodes={}, joints, linkTransforms, jointRotation, faceOffset, fanManifest;
 let liveQ, dirty=true, sceneReady=false, inView=true, lastPaint=0, lastTick=0, measurements=[], cameraTransition;
@@ -39,6 +39,13 @@ const liverDisplayLut=Uint8ClampedArray.from({length:256},(_,v)=>{
 const imageStage=$('image-wrap');
 const compareRange=$('compare-range'), compareDivider=$('compare-divider');
 const compactLayout=matchMedia('(max-width:720px)');
+const shortLandscape=matchMedia('(orientation:landscape) and (min-width:520px) and (max-height:540px)');
+const tinyLandscape=matchMedia('(orientation:landscape) and (min-width:520px) and (max-height:360px)');
+const wideToolbar=matchMedia('(min-width:800px)');
+const controlTabs=document.querySelector('.control-tabs');
+const groupButtons=[...controlTabs.querySelectorAll('[role=tab]')];
+const sceneToolbar=document.querySelector('.scene-toolbar'), sceneTools=sceneToolbar.querySelector('.scene-actions');
+let selectedControlGroup='pose-controls';
 const labelLegend=$('label-legend'),legendItems=new Map();
 let legendLayoutKey='',legendMask=-1;
 for(const [id,name,color] of labelPalette){
@@ -48,19 +55,28 @@ for(const [id,name,color] of labelPalette){
 function syncLabelLegend(record){
  const enabled=record?.referenceMode==='label';labelLegend.hidden=!enabled;
  if(!enabled)return;
- const poses=record.labelMasks,layoutKey=`${record.caseKey}:${labelLegend.clientWidth}`;
+ const strip = shortLandscape.matches && $('explorer').classList.contains('is-expanded');
+ const poses=record.labelMasks,layoutKey=`${record.caseKey}:${labelLegend.clientWidth}:${strip}`;
  if(layoutKey!==legendLayoutKey){
-  // Reserve the case's full palette height once; only its present labels are
-  // shown, without changing the image size as an automatic sweep advances.
-  const all=poses.reduce((mask,value)=>mask|value,0);
-  for(const [id,item] of legendItems)item.hidden=!(all&(1<<id));
-  labelLegend.style.height='auto';labelLegend.style.height=`${labelLegend.getBoundingClientRect().height}px`;legendLayoutKey=layoutKey;legendMask=-1;
+  labelLegend.style.height='auto';
+  if (!strip) {
+   // Reserve enough rows for the case so the image stays still during a sweep.
+   const all=poses.reduce((mask,value)=>mask|value,0);
+   for(const [id,item] of legendItems)item.hidden=!(all&(1<<id));
+   labelLegend.style.height=`${labelLegend.getBoundingClientRect().height}px`;
+  }
+  labelLegend.tabIndex = strip ? 0 : -1;
+  legendLayoutKey=layoutKey;legendMask=-1;
  }
  const mask=poses[record.pose.index];
  if(mask!==legendMask){for(const [id,item] of legendItems)item.hidden=!(mask&(1<<id));legendMask=mask;}
 }
-const setStatus = text => { if ($('demo-status').textContent !== text) $('demo-status').textContent=text; };
 const orbitHint = () => matchMedia('(pointer:coarse)').matches ? 'Swipe sideways to orbit the robot.' : 'Drag to orbit the robot. Scroll to zoom.';
+const setStatus = text => {
+ const status = $('demo-status');
+ if (status.textContent !== text) status.textContent = text;
+ status.classList.toggle('camera-hint', text === orbitHint());
+};
 const signed = (v,unit) => `${v>0?'+':v<0?'−':''}${Math.abs(v)}${unit}`;
 const same = (a,b) => ['position','rotation','shadow','detail'].every(k=>a[k]===b[k]);
 function readState(){ return Object.fromEntries(inputs.map(i=>[i.id,Math.round(Number(i.value))])); }
@@ -78,7 +94,7 @@ function updateShadowControl(pose) {
  const slider = $('shadow'), available = pose.shadow_control !== false, value = manifest.shadows[Number(slider.value)];
  slider.disabled = switching || !available;
  slider.title = available ? '' : 'Move the probe to a view with an adjustable shadow.';
- $('shadow-value').textContent = available ? signed(value,'%') : 'Not active';
+ $('shadow-value').textContent = available ? signed(value,'%') : 'Fixed at this pose';
  slider.setAttribute('aria-valuetext',$('shadow-value').textContent);
 }
 function poseOf(state){return manifest.poses[state.position*manifest.rotations.length+state.rotation];}
@@ -447,11 +463,14 @@ function getManifest(caseKey){
  if(!manifests.has(caseKey))manifests.set(caseKey,fetch(new URL(caseKey+'/manifest-v4.json?v=2',root)).then(r=>{if(!r.ok)throw Error('Acquisition data unavailable');return r.json();}).catch(e=>{manifests.delete(caseKey);throw e;}));
  return manifests.get(caseKey);
 }
-async function getAnatomy(caseKey){
- if(!anatomies.has(caseKey))anatomies.set(caseKey,getManifest(caseKey).then(m=>geometryBytes(`${caseKey}/${m.anatomy}`)).then(bytes=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,root.href)).then(g=>{
+async function getAnatomy(caseKey, downloaded){
+ if(!anatomies.has(caseKey)){
+  const bytes = downloaded ? Promise.resolve(downloaded) : getManifest(caseKey).then(m=>geometryBytes(`${caseKey}/${m.anatomy}`));
+  anatomies.set(caseKey,bytes.then(buffer=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,root.href)).then(g=>{
   const materials={Liver:[0x865146,datasets[caseKey].organ==='liver'?1:.32],Kidneys:[0x966e57,datasets[caseKey].organ==='kidney'?1:.55],Vessels:[0x95636b,.5],Bones:[0xb6b1a1,.24],Skin:[0x9caaa7,.016],Spleen:[0x84758e,.38],Gallbladder:[0x7e9468,.50],Pancreas:[0xb29d79,.44],Stomach:[0xac977c,.30],Lungs:[0x7695a7,.20],Myocardium:[0x946275,.30],Heart:[0x9c6d7c,.30],Intestines:[0x93a47d,.22]};
   g.scene.traverse(o=>{if(!o.isMesh)return;const name=o.name.replace('anatomy_',''),[color,opacity]=materials[name]||[0x9a9183,.30];o.material=new THREE.MeshStandardMaterial({color,roughness:.83,metalness:0,envMapIntensity:.24,transparent:opacity<1,opacity,depthWrite:opacity>=1,side:THREE.FrontSide});o.castShadow=opacity===1;o.receiveShadow=opacity===1;o.renderOrder=name==='Skin'?8:2;});return g.scene;
- }).catch(e=>{anatomies.delete(caseKey);throw e;}));
+  }).catch(e=>{anatomies.delete(caseKey);throw e;}));
+ }
  return anatomies.get(caseKey);
 }
 function attachAnatomy(model){
@@ -462,7 +481,7 @@ function attachAnatomy(model){
  $('scene').dataset.patientAlignment=JSON.stringify(environment.group.userData.patientAlignment);
  makeFan();applyPose(liveQ||poseOf(manifest.defaults).q);resetCamera();invalidate();
 }
-async function setupScene(){
+async function setupRobot(){
  const runtimePromise=import('../vendor/scene-runtime.js?v=5');
  const robotPromise=geometryBytes('robot.compact.glb');
  const [runtime,robotBytes,patientBytes]=await Promise.all([runtimePromise,robotPromise,geometryBytes('patient-v2.compact.glb','2')]);
@@ -506,11 +525,16 @@ async function setupScene(){
  $('scene-loading').classList.add('anatomy-progress');
  $('scene-loading').lastElementChild.textContent='Loading anatomy';
  container.dataset.robotReadyMs=String(Math.round(performance.now()));
- const model = await getAnatomy(activeCase);
- attachAnatomy(model);
+}
+async function setupScene(){
+ const caseKey = activeCase;
+ const [robot, geometry] = await Promise.allSettled([setupRobot(), geometryBytes(`${caseKey}/${manifest.anatomy}`)]);
+ if (robot.status === 'rejected') throw robot.reason;
+ if (geometry.status === 'rejected') throw geometry.reason;
+ attachAnatomy(await getAnatomy(caseKey, geometry.value));
  $('scene-loading').hidden=true;
- container.dataset.ready='true';
- container.dataset.readyMs=String(Math.round(performance.now()));
+ $('scene').dataset.ready='true';
+ $('scene').dataset.readyMs=String(Math.round(performance.now()));
  caseButtons.forEach(button => button.disabled=false);
 }
 function configureDataset() {
@@ -524,7 +548,7 @@ function configureDataset() {
   $(id+'-min').textContent = signed(values[0], unit);
   $(id+'-max').textContent = signed(values.at(-1), unit);
  }
- $('scan-specs').textContent = manifest.frequency_mhz.toFixed(1) + ' MHz · ' + manifest.depth_mm + ' mm depth';
+ $('scan-values').textContent = manifest.frequency_mhz.toFixed(1) + ' MHz · ' + manifest.depth_mm + ' mm';
  $('scene').setAttribute('aria-label', 'Interactive ' + data.label.toLowerCase() + ' anatomy and robotic probe, patient ' + data.posture);
  $('scene-context').textContent = data.label + ' · ' + (data.posture === 'supine' ? 'Supine' : 'Prone (back up)');
  const displayNote = $('display-note');
@@ -540,13 +564,67 @@ function configureDataset() {
  paintValues();
 }
 
+function syncControlLayout() {
+ const sideTabs = shortLandscape.matches && $('explorer').classList.contains('is-expanded');
+ const compact = compactLayout.matches || sideTabs;
+ controlTabs.hidden = !compact;
+ controlTabs.parentElement.classList.toggle('is-compact', compact);
+ controlTabs.setAttribute('aria-orientation', sideTabs ? 'vertical' : 'horizontal');
+ for (const button of groupButtons) {
+  const pane = $(button.getAttribute('aria-controls')), selected = pane.id === selectedControlGroup;
+  button.tabIndex = selected ? 0 : -1;
+  button.setAttribute('aria-selected', String(selected));
+  pane.hidden = compact && !selected;
+  if (compact) {
+   pane.setAttribute('role','tabpanel');
+   pane.setAttribute('aria-labelledby',button.id);
+  } else {
+   pane.removeAttribute('role');
+   pane.removeAttribute('aria-labelledby');
+  }
+ }
+}
+for (const button of groupButtons) button.addEventListener('click', () => {
+ selectedControlGroup = button.getAttribute('aria-controls');
+ syncControlLayout();
+});
+controlTabs.addEventListener('keydown', event => {
+ const vertical = controlTabs.getAttribute('aria-orientation') === 'vertical';
+ const keys = vertical ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
+ const index = groupButtons.indexOf(event.target);
+ if (index < 0 || ![...keys,'Home','End'].includes(event.key)) return;
+ const next = event.key === 'Home' ? groupButtons[0] : event.key === 'End' ? groupButtons.at(-1)
+  : groupButtons[(index + (event.key === keys[0] ? -1 : 1) + groupButtons.length) % groupButtons.length];
+ event.preventDefault();
+ next.focus();
+ next.click();
+});
+function fitControls() {
+ const expanded = $('explorer').classList.contains('is-expanded');
+ const docked = expanded && shortLandscape.matches && wideToolbar.matches;
+ const host = docked ? $('demo-actions') : sceneToolbar;
+ if (sceneTools.parentElement !== host) host.insertBefore(sceneTools, docked ? $('auto-scan') : null);
+ const specs = $('scan-specs'), besideCase = expanded && tinyLandscape.matches;
+ const specsHost = besideCase ? document.querySelector('.scene-bottom') : $('image-meta');
+ if (specs.parentElement !== specsHost) specsHost.insertBefore(specs, besideCase ? document.querySelector('.anatomy-legend') : $('guidance-key'));
+ const focused = document.activeElement.closest('.control-pane');
+ if (focused) selectedControlGroup = focused.id;
+ syncControlLayout();
+}
+compactLayout.addEventListener('change', fitControls);
+shortLandscape.addEventListener('change', fitControls);
+tinyLandscape.addEventListener('change', fitControls);
+wideToolbar.addEventListener('change', fitControls);
+syncControlLayout();
+
 function resizeImage() {
  if (!manifest) return;
  const stage = document.querySelector('.image-stage'), style = getComputedStyle(stage);
  const availableWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
  const availableHeight = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
- const limit = $('explorer').classList.contains('is-expanded') ? 720 : 540;
- const width = Math.min(availableWidth, compactLayout.matches ? Infinity : availableHeight * manifest.aspect, limit);
+ const expanded = $('explorer').classList.contains('is-expanded');
+ const stacked = compactLayout.matches && !(expanded && shortLandscape.matches);
+ const width = Math.min(availableWidth, stacked ? Infinity : availableHeight * manifest.aspect, expanded ? 720 : 540);
  if (!(width > 0)) return;
  const height = width / manifest.aspect;
  imageStage.style.width = width + 'px';
@@ -565,7 +643,7 @@ function resizeImage() {
 }
 
 function setControlsEnabled(enabled) {
- for (const element of [...inputs, ...document.querySelectorAll('[data-view]'), $('guidance-toggle'), $('auto-scan'), $('reset-demo')]) {
+ for (const element of [...inputs, ...document.querySelectorAll('[data-view]'), $('image-mode-picker'), $('guidance-toggle'), $('auto-scan'), $('reset-demo')]) {
   element.disabled = !enabled;
  }
  if (enabled) paintValues();
@@ -573,6 +651,7 @@ function setControlsEnabled(enabled) {
 
 function markViewButtons() {
  document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === displayMode)));
+ $('image-mode-picker').value = displayMode;
  $('guidance-toggle').checked = showGuidance;
 }
 
@@ -585,7 +664,7 @@ function restoreControls() {
  paintValues();
 }
 
-async function switchCase(caseKey) {
+async function switchCase(caseKey, navigationURL) {
  if (!switching && caseKey === activeCase) return;
  stopScan();
  const revision = ++datasetGeneration, token = beginRequest();
@@ -604,6 +683,7 @@ async function switchCase(caseKey) {
    loadViewTiles(caseKey, next, next.defaults, mode, guided, token)
   ]);
   if (revision !== datasetGeneration) return;
+  if (navigationURL && location.href !== navigationURL) { restoreControls(); return; }
   activeCase = caseKey;
   manifest = next;
   current = null;
@@ -616,15 +696,13 @@ async function switchCase(caseKey) {
    attachAnatomy(model);
   }
   showFrame(frameRecord(next.defaults, mode, guided, tiles), false);
-  const url = new URL(location.href);
-  if (caseKey === 'liver') url.searchParams.delete('case');
-  else url.searchParams.set('case', caseKey);
-  history.replaceState(history.state, '', url);
+  syncCaseURL();
   $('explorer').dataset.switchReadyMs = String(Math.round(performance.now()));
   setStatus(sceneUnavailable ? '' : orbitHint());
  } catch (error) {
   if (revision !== datasetGeneration || error.name === 'AbortError') return;
   console.error('[SonoBridge] case switch', error);
+  restoreControls();
   setStatus('The case could not be loaded. Select it again to retry.');
  } finally {
   finishRequest(token);
@@ -635,6 +713,15 @@ async function switchCase(caseKey) {
    caseButtons.forEach(button => button.classList.remove('is-loading'));
   }
  }
+}
+function syncCaseURL() {
+ const url = new URL(location.href);
+ if (activeCase === 'liver') url.searchParams.delete('case');
+ else {
+  url.searchParams.set('case', activeCase);
+  if (url.hash === '#appearance-controls') url.hash = 'interactive';
+ }
+ if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 function tick(now) {
  framePending = false;
@@ -833,14 +920,14 @@ $('guidance-toggle').addEventListener('change', event => {
  showGuidance = event.target.checked;
  updateSelection(false);
 });
-for (const button of document.querySelectorAll('[data-view]')) {
- button.addEventListener('click', () => {
-  if (displayMode === button.dataset.view) return;
-  displayMode = button.dataset.view;
-  markViewButtons();
-  updateSelection(false);
- });
+function selectView(mode) {
+ if (displayMode === mode) return;
+ displayMode = mode;
+ markViewButtons();
+ updateSelection(false);
 }
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => selectView(button.dataset.view));
+$('image-mode-picker').addEventListener('change', event => selectView(event.target.value));
 function redrawComparison() {
  syncComparison();
  transition = null;
@@ -913,6 +1000,7 @@ function expandViewer(expanded) {
  $('fullscreen').setAttribute('aria-pressed',String(expanded));
  $('fullscreen').setAttribute('aria-label',expanded ? 'Exit expanded viewer' : 'Expand interactive viewer');
  $('fullscreen').title = expanded ? 'Exit expanded view (Esc)' : 'Expand viewer';
+ fitControls();
  invalidate();
 }
 $('fullscreen').addEventListener('click', () => expandViewer(!$('explorer').classList.contains('is-expanded')));
@@ -921,7 +1009,7 @@ document.addEventListener('keydown', event => {
  if (!explorer.classList.contains('is-expanded')) return;
  if (event.key === 'Escape') { expandViewer(false); return; }
  if (event.key !== 'Tab') return;
- const controls = [...explorer.querySelectorAll('button:enabled, input:enabled')].filter(el => el.getClientRects().length);
+ const controls = [...explorer.querySelectorAll('button:enabled, input:enabled, select:enabled')].filter(el => el.getClientRects().length && el.tabIndex >= 0);
  if ((event.shiftKey && document.activeElement === controls[0]) || (!event.shiftKey && document.activeElement === controls.at(-1))) {
   event.preventDefault();
   (event.shiftKey ? controls.at(-1) : controls[0]).focus();
@@ -952,8 +1040,10 @@ async function init() {
  try {
   manifest = await getManifest(activeCase);
   configureDataset();
+  markViewButtons();
   new ResizeObserver(resizeImage).observe(document.querySelector('.image-stage'));
-  setupScene().catch(error => {
+  const firstView = requestState(readState(),false);
+  sceneLoad = setupScene().catch(error => {
    console.error('[SonoBridge] 3D initialization',error);
    sceneUnavailable = true;
    sceneReady = false;
@@ -963,7 +1053,7 @@ async function init() {
    caseButtons.forEach(button => button.disabled = false);
    if (current) setStatus('');
   });
-  await requestState(readState(),false);
+  await firstView;
   if (!current) throw Error('Initial ultrasound unavailable');
   setControlsEnabled(true);
   $('explorer').setAttribute('aria-busy','false');
@@ -975,4 +1065,43 @@ async function init() {
   $('explorer').setAttribute('aria-busy','false');
  }
 }
-init();
+const initialized = init();
+
+export async function restoreLinkedCase() {
+ const url = new URL(location.href);
+ const key = url.searchParams.get('case');
+ const target = Object.hasOwn(datasets,key) ? key : 'liver';
+ if (url.hash !== '#interactive' || (target === activeCase && !switching)) return;
+ const revision = datasetGeneration;
+ await initialized;
+ await sceneLoad;
+ if (current && revision === datasetGeneration && location.href === url.href) await switchCase(target,url.href);
+}
+
+export async function openAppearanceControls() {
+ const isTarget = () => location.hash === '#appearance-controls';
+ if (!isTarget()) return;
+ selectedControlGroup = 'appearance-controls';
+ syncControlLayout();
+ const pane = $('appearance-controls');
+ pane.scrollIntoView({block:'end', behavior:'instant'});
+ const initialRevision = datasetGeneration;
+ await initialized;
+ if (activeCase !== 'liver' || switching) await sceneLoad;
+ if (!isTarget() || !current || datasetGeneration !== initialRevision || selectedControlGroup !== pane.id) return;
+ stopScan();
+ displayMode = 'output';
+ markViewButtons();
+ if (activeCase !== 'liver' || switching) await switchCase('liver',location.href);
+ if (!isTarget() || activeCase !== 'liver' || switching || selectedControlGroup !== pane.id) return;
+ const needsPose = poseOf(readState()).shadow_control === false;
+ if (needsPose) {
+  $('position').value = manifest.defaults.position;
+  $('rotation').value = manifest.defaults.rotation;
+ }
+ if (needsPose || current.referenceMode !== displayMode) await requestState(readState(),false);
+ if (!isTarget() || switching || selectedControlGroup !== pane.id) return;
+ syncCaseURL();
+ $('detail').focus({preventScroll:true});
+ pane.scrollIntoView({block:'end', behavior:'instant'});
+}
