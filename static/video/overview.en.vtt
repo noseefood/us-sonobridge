@@ -66,5 +66,8 @@ Multiple robots acquire labeled views at different probe poses.
 00:01:04.250 --> 00:01:08.800
 Upon acceptance, we will open-source this environment and release the dataset.
 
-00:01:08.800 --> 00:01:15.000
-Authors · Xuesong Li, Zhongliang Jiang, Yuelin Zhang, Qingpeng Ding, Shing Shin Cheng, Nassir Navab, and Yuan Bi.
+00:01:08.800 --> 00:01:11.600
+¹ CAMP, TUM · ² MCML — Xuesong Li, Nassir Navab and Yuan Bi.
+
+00:01:11.600 --> 00:01:15.000
+³ HKU — Zhongliang Jiang. ⁴ CUHK — Yuelin Zhang, Qingpeng Ding and Shing Shin Cheng.
