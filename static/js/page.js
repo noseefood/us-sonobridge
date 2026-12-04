@@ -159,9 +159,15 @@ const figureStage = document.getElementById('figure-stage');
 const figureImage = document.getElementById('figure-image');
 const figureScale = document.getElementById('figure-scale');
 const figureError = document.getElementById('figure-error');
+const figureCaptionDetails = document.getElementById('figure-caption-details');
+const compactFigure = matchMedia('(max-width: 720px), (max-height: 600px)');
 let figureOpener;
 
-function setFigureScale(actualSize, x = 0, y = 0) {
+compactFigure.addEventListener('change', () => {
+  if (figureDialog.open) figureCaptionDetails.open = !compactFigure.matches;
+});
+
+function setFigureScale(actualSize, x = 0.5, y = 0.5) {
   figureStage.classList.toggle('actual-size', actualSize);
   figureScale.textContent = actualSize ? 'Fit to view' : 'Actual size';
   figureStage.scrollLeft = actualSize ? figureImage.offsetWidth * x - figureStage.clientWidth / 2 : 0;
@@ -175,7 +181,9 @@ for (const link of document.querySelectorAll('[data-figure-title]')) {
     figureOpener = link;
     document.dispatchEvent(new Event('sonobridge:pause'));
     document.getElementById('figure-title').textContent = link.dataset.figureTitle;
-    document.getElementById('figure-caption').textContent = document.getElementById(link.getAttribute('aria-describedby')).textContent;
+    const caption = document.getElementById(link.getAttribute('aria-describedby'));
+    document.getElementById('figure-caption').replaceChildren(...Array.from(caption.childNodes, node => node.cloneNode(true)));
+    figureCaptionDetails.open = !compactFigure.matches;
     figureImage.alt = link.querySelector('img')?.alt || link.dataset.figureAlt;
     figureError.hidden = true;
     figureError.querySelector('a').href = link.href;
