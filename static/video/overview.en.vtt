@@ -34,40 +34,40 @@ SimUS and its refinement show the same liver boundary at the same probe pose.
 At inference, SonoBridge uses SimUS and its aligned CT anatomy.
 
 00:00:33.000 --> 00:00:36.200
-The view follows the probe as it translates and rotates.
+The view follows a single sweep and a gradual axial rotation.
 
-00:00:36.200 --> 00:00:40.000
+00:00:36.200 --> 00:00:42.000
 Liver refinement averaged 23.3 ms per view, including preprocessing.
 
-00:00:40.000 --> 00:00:45.500
-Lowering λ reduces vessel contrast. The reference stays at λ = 1.
+00:00:42.000 --> 00:00:47.500
+At a fixed pose, lowering λ reduces vessel contrast. The reference stays at λ = 1.
 
-00:00:45.500 --> 00:00:50.000
+00:00:47.500 --> 00:00:52.000
 Widening one rib shadow by 20% changes modeled coverage from 37% to 43%.
 
-00:00:50.000 --> 00:00:52.400
+00:00:52.000 --> 00:00:54.400
 Best anatomical match · Liver 71.9%, kidney 61.0%
 
-00:00:52.400 --> 00:00:54.450
+00:00:54.400 --> 00:00:56.450
 Mean realism · Liver 3.80/5, kidney 4.11/5. Both led on all four distances.
 
-00:00:54.450 --> 00:00:56.350
-The SonoBridge workstation runs in NVIDIA Isaac Sim.
+00:00:56.450 --> 00:00:58.350
+“US on plane” projects the scan in NVIDIA Isaac Sim.
 
-00:00:56.350 --> 00:00:58.120
-“US on plane” projects the moving scan.
+00:00:58.350 --> 00:01:04.083
+The probe makes a single, slow sweep along the skin.
 
-00:00:58.120 --> 00:01:00.600
+00:01:04.083 --> 00:01:06.600
 Inspect the shadow, visibility and vessel maps.
 
-00:01:00.600 --> 00:01:04.250
+00:01:06.600 --> 00:01:10.250
 Multiple robots acquire labeled views at different probe poses.
 
-00:01:04.250 --> 00:01:08.800
+00:01:10.250 --> 00:01:14.800
 Upon acceptance, we will open-source this environment and release the dataset.
 
-00:01:08.800 --> 00:01:11.600
+00:01:14.800 --> 00:01:17.600
 ¹ CAMP, TUM · ² MCML — Xuesong Li, Nassir Navab and Yuan Bi.
 
-00:01:11.600 --> 00:01:15.000
+00:01:17.600 --> 00:01:21.000
 ³ HKU — Zhongliang Jiang. ⁴ CUHK — Yuelin Zhang, Qingpeng Ding and Shing Shin Cheng.
