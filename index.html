@@ -55,7 +55,7 @@
       </div>
       <div class="overview-feature">
         <div class="overview-text">
-          <p class="publication-summary">SonoBridge turns labeled CT volumes into ultrasound views with known probe poses and aligned anatomical labels. It learns tissue appearance from unpaired clinical scans and uses the simulated acquisition to determine which fine structures are visible.</p>
+          <p class="publication-summary">SonoBridge turns labeled CT into ultrasound views with known 3D probe poses and aligned labels. It learns tissue appearance from unpaired clinical scans and uses simulated shadows to guide where fine structures appear.</p>
           <div class="publication-links">
             <div class="experience-links">
               <a href="#interactive" class="project-button primary"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 5.3a7.5 7.5 0 0 0 7.4 0l5.2 12.2a17.4 17.4 0 0 1-17.8 0L8.3 5.3ZM5.5 12.1a13.6 13.6 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/></svg>Explore demo</a>
@@ -159,7 +159,7 @@
     <div class="method-copy">
       <h3>Anatomy-conditioned refinement</h3>
       <p>A five-step Schrödinger bridge starts from the simulated echoes and shadows. At every step, the organ-level semantic context, a mask of the whole target organ, provides the layout of the view. The fine-grained structural maps add hepatic vessels or the renal medulla, which the simulation renders weakly. Visibility derived from the simulated acquisition limits them to visible tissue.</p>
-      <p>The unpaired clinical scans teach the bridge what ultrasound looks like; the anatomical maps keep each output tied to the source anatomy and its probe pose.</p>
+      <p>During training, the bridge sees clinical frames sampled independently of each CT view. At inference it uses the simulated image and its aligned anatomical maps.</p>
     </div>
     <figure class="paper-figure method-figure">
       <a class="figure-preview" href="static/images/method-overview-1600.webp?v=620ffad185f6" data-figure-title="Fig. 1 · SonoBridge overview" aria-haspopup="dialog" aria-label="Enlarge Figure 1" aria-describedby="method-caption">
@@ -206,7 +206,7 @@
         <label class="bv-toggle"><input type="checkbox" data-layer="shadow" autocomplete="off"><span><i class="key-shadow"></i>Shadow boundary</span></label>
       </div>
     </div>
-    <p class="figure-note">The liver test view of Fig. 6(b), with a rib shadow over a third of the sector. Both models start from the same simulated image; SonoBridge keeps the shadow and the liver boundary where the labels place them. Labels: liver boundary from the source CT (light violet); blue: boundary of the modeled shadow.</p>
+    <p class="figure-note">This sequence uses the liver view in Fig. 6(a). The light violet contour follows the liver boundary from CT. The blue contour marks the modeled shadow, which covers about a third of the imaging sector.</p>
   </div>
   <div class="method-layout method-row flip">
     <figure class="paper-figure method-figure">
@@ -220,7 +220,7 @@
       <h3>Virtual acquisition</h3>
       <p id="acquisition-caption">A virtual probe samples the abdomen from the front for liver views and from the back for left kidney views. Each orientation is checked for skin contact across the central part of the probe. At each accepted pose, ray-based simulation produces an ultrasound image on the same grid as the CT slice and anatomical labels.</p>
       <dl class="data-stats" aria-label="Dataset size">
-        <div><dt>Labeled views</dt><dd>~140,000</dd></div>
+        <div><dt>Simulated views</dt><dd>138,745</dd></div>
         <div><dt>CT cases</dt><dd>27 liver · 11 kidney</dd></div>
         <div><dt>Clinical recordings</dt><dd>65 · 12 subjects</dd></div>
       </dl>
@@ -238,7 +238,7 @@
 </section>
 <section id="results" class="project-section" aria-labelledby="results-heading">
   <h2 class="section-heading" id="results-heading">Results</h2>
-  <p class="section-lead">SonoBridge was compared with seven unpaired translation methods on liver and kidney, using a blinded reader study and distribution distances to unpaired clinical ultrasound.</p>
+  <p class="section-lead">We compared SonoBridge with seven unpaired translation methods on liver and kidney. Ten readers assessed realism and anatomical correspondence. Four distribution distances measured how closely the outputs matched the appearance of clinical ultrasound. Each CT patient and each clinical ultrasound subject belonged to a single data split.</p>
   <dl class="key-results" aria-label="Key results">
     <div><dt>Best anatomical match</dt><dd>71.9% · 61.0%</dd><p>of liver and kidney trials, respectively, in the blinded reader study</p></div>
     <div><dt>Most realistic</dt><dd>3.80 · 4.11</dd><p>liver · kidney realism, highest of eight methods; clinical frames 4.03 · 4.04</p></div>
@@ -323,7 +323,7 @@
         </div>
       </div>
     </div>
-    <p class="figure-note" id="comparison-caption">The three liver test views of Fig. 5 and two kidney test views: clear acoustic window, modeled shadow and challenging structure. All methods receive the same simulated image and are shown inside its imaging sector; CT is for reference. Labels: target organ (light violet) and fine structure (dark violet). Modeled shadow: region with visibility V &lt; 0.5 (blue boundary). Clinical reference: an unpaired clinical frame, not ground truth.</p>
+    <p class="figure-note" id="comparison-caption">The viewer includes the three liver views from Fig. 5 and two additional kidney test views. Each method starts from the same simulated image at the selected pose. Light violet marks the target organ, dark violet its fine structures, and blue the boundary of the modeled shadow (V &lt; 0.5). The CT slice shows the source anatomy. The clinical reference is an unpaired example of ultrasound appearance.</p>
     <a class="paper-figure-link" href="static/images/liver-kidney-comparison-2400.webp?v=46b4e89fd905" data-figure-title="Fig. 5 · Liver and kidney comparison" data-figure-alt="Three liver and two kidney views refined by all eight methods. SonoBridge renders vessels where the labels mark them and keeps the modeled shadows dark." aria-haspopup="dialog" aria-describedby="comparison-caption"><span>Open paper Fig. 5: all methods side by side<b aria-hidden="true">⤢</b></span></a>
   </figure>
 
@@ -505,6 +505,13 @@
       <figcaption id="control-figcaption">Fig. 8. Control at inference: fine-structure weight λ = 0, 0.5 and 1 (full model), and the left bone shadow of V grown by 60% and 120% (dashed: before). Blue: boundary of V; Δμ: vessel contrast of this view; shadow: shadowed fraction of the sector.</figcaption>
     </figure>
   </div>
+  <div class="result-block" id="discussion">
+    <h3>Discussion</h3>
+    <div class="results-layout">
+      <div class="block-copy"><p>Each synthesized view has a known 3D probe pose for robotic simulation and aligned CT labels for supervised learning. We plan to test whether scanning policies learned in simulation transfer to real robots and whether pretraining on these views improves cross-modal registration, ultrasound segmentation, and vision-language models on clinical data.</p></div>
+      <div class="block-copy"><p>The virtual probe scans rigid CT anatomy, and the visibility map accounts for shadows from bone and incomplete skin contact. Modeling tissue deformation under probe pressure and the acoustic effects of gas and air would extend the range of abdominal views the system can represent.</p></div>
+    </div>
+  </div>
 </section>
 <dialog id="figure-dialog" aria-labelledby="figure-title" aria-describedby="figure-caption">
   <header class="figure-heading">
@@ -526,7 +533,14 @@
       </button>
       <div><h3>System video</h3><p>1 min 4 s · 1080p</p><a class="download-link" href="static/video/sonobridge-overview.mp4?v=b095ac975409" download="SonoBridge-system-video.mp4">Download MP4 <span aria-hidden="true">↓</span></a></div>
     </div>
-    <div class="release-resource"><h3>Research code and data</h3><p>The code and the associated dataset will be released upon acceptance: the acquisition and refinement code, simulated ultrasound images, aligned anatomical labels and probe poses.</p></div>
+    <div class="release-resource">
+      <h3>Manuscript, code and data</h3>
+      <p>We submitted the manuscript on <time datetime="2026-12-01">1 December 2026</time>. Upon acceptance, we will release the acquisition and refinement code with the simulator settings and scan profiles. The dataset will include simulated ultrasound images, aligned anatomical labels, and probe poses.</p>
+      <details class="metric-group" id="study-details">
+        <summary>Funding and ethics approval</summary>
+        <p>The Multi-Scale Medical Robotics Center, AIR@InnoHK, Hong Kong, supported this work. The Technical University of Munich Institutional Review Board approved the study (2022-87-S-KK). The research followed the Declaration of Helsinki.</p>
+      </details>
+    </div>
   </div>
   <div id="citation"><!-- Reserved for the paper's BibTeX once the arXiv record is public. --></div>
 </section>

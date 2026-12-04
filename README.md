@@ -4,7 +4,7 @@ Anatomy-Conditioned Schrödinger Bridge for Unpaired CT-to-Ultrasound Synthesis.
 
 **[Project website](https://noseefood.github.io/us-sonobridge/)**
 
-Watch the one-minute system video, explore two liver cases and one kidney case, and compare the results.
+Watch the system video, explore two liver cases and one kidney case, and compare SonoBridge with seven unpaired translation methods.
 
 For a local preview, run `python3 tools/serve.py` and open
 [localhost:8780](http://127.0.0.1:8780/).
