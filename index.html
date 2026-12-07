@@ -22,7 +22,7 @@
   <link rel="icon" type="image/x-icon" href="static/images/ultrasound_icon.ico">
   <link rel="preload" href="static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/fonts.css">
-  <link rel="stylesheet" href="static/css/index.css?v=663057b88a3d">
+  <link rel="stylesheet" href="static/css/index.css?v=18dd7fdd5aa2">
   <link rel="stylesheet" href="static/css/demo.css?v=e35613ba5a40">
   <script defer src="static/js/nav.js?v=29"></script>
   <script type="module" src="static/js/page.js?v=5c06301a8d8a"></script>
@@ -52,34 +52,12 @@
         <span class="author-block"><a href="https://www.professoren.tum.de/navab-nassir" target="_blank" rel="noopener" aria-describedby="affiliation-tum affiliation-mcml">Nassir Navab</a><sup aria-hidden="true">1,2</sup></span>
         <span class="author-block"><a href="https://www.cs.cit.tum.de/camp/members/yuan-bi/" target="_blank" rel="noopener" aria-describedby="affiliation-tum affiliation-mcml">Yuan Bi</a><sup aria-hidden="true">1,2</sup></span>
       </div>
-      <details class="author-details" id="affiliations" aria-label="Author affiliations">
-        <summary class="publication-affiliations" title="Full author affiliations">
-          <span class="affiliation-block" id="affiliation-tum"><sup aria-hidden="true">1</sup><span class="affiliation-long">CAMP, Technical University of Munich</span><abbr class="affiliation-short" title="Chair for Computer Aided Medical Procedures and Augmented Reality, Technical University of Munich">CAMP, TUM</abbr></span>
-          <span class="affiliation-block" id="affiliation-mcml"><sup aria-hidden="true">2</sup><abbr title="Munich Center for Machine Learning">MCML</abbr></span>
-          <span class="affiliation-block" id="affiliation-hku"><sup aria-hidden="true">3</sup><span class="affiliation-long">The University of Hong Kong</span><abbr class="affiliation-short" title="The University of Hong Kong">HKU</abbr></span>
-          <span class="affiliation-block" id="affiliation-cuhk"><sup aria-hidden="true">4</sup><span class="affiliation-long">The Chinese University of Hong Kong</span><abbr class="affiliation-short" title="The Chinese University of Hong Kong">CUHK</abbr></span>
-        </summary>
-        <div class="author-details-body">
-          <dl class="affiliation-list">
-            <div>
-              <dt><sup aria-hidden="true">1</sup>Technical University of Munich &amp; <sup aria-hidden="true">2</sup>MCML</dt>
-              <dd class="affiliation-people"><span class="keep-word">Xuesong Li</span>, <span class="keep-word">Nassir Navab</span> and&nbsp;<span class="keep-word">Yuan Bi</span></dd>
-              <dd class="affiliation-units">Chair for Computer Aided Medical Procedures and Augmented Reality&nbsp;(CAMP)<br>Munich Center for Machine Learning</dd>
-            </div>
-            <div>
-              <dt><sup aria-hidden="true">3</sup>The University of Hong Kong</dt>
-              <dd class="affiliation-people"><span class="keep-word">Zhongliang Jiang</span></dd>
-              <dd class="affiliation-units">Department of Mechanical Engineering</dd>
-            </div>
-            <div>
-              <dt><sup aria-hidden="true">4</sup>The Chinese University of Hong Kong</dt>
-              <dd class="affiliation-people"><span class="keep-word">Yuelin Zhang</span>, <span class="keep-word">Qingpeng Ding</span> and&nbsp;<span class="keep-word">Shing Shin Cheng</span></dd>
-              <dd class="affiliation-units">Department of Mechanical and Automation Engineering</dd>
-            </div>
-          </dl>
-          <p class="affiliation-note">Shing Shin Cheng is also affiliated with the T Stone Robotics Institute, the Shun Hing Institute of Advanced Engineering, and the Multi-Scale Medical Robotics Center.</p>
-        </div>
-      </details>
+      <ol class="publication-affiliations" id="affiliations" role="list" aria-label="Author affiliations">
+        <li class="affiliation-block" id="affiliation-tum"><sup aria-hidden="true">1</sup><span class="affiliation-long">CAMP, Technical University of Munich</span><abbr class="affiliation-short" title="Chair for Computer Aided Medical Procedures and Augmented Reality, Technical University of Munich">CAMP, TUM</abbr></li>
+        <li class="affiliation-block" id="affiliation-mcml"><sup aria-hidden="true">2</sup><abbr title="Munich Center for Machine Learning">MCML</abbr></li>
+        <li class="affiliation-block" id="affiliation-hku"><sup aria-hidden="true">3</sup><span class="affiliation-long">The University of Hong Kong</span><abbr class="affiliation-short" title="The University of Hong Kong">HKU</abbr></li>
+        <li class="affiliation-block" id="affiliation-cuhk"><sup aria-hidden="true">4</sup><span class="affiliation-long">The Chinese University of Hong Kong</span><abbr class="affiliation-short" title="The Chinese University of Hong Kong">CUHK</abbr></li>
+      </ol>
       <div class="overview-feature">
         <div class="overview-text">
           <p class="publication-summary">SonoBridge turns labeled CT into ultrasound views with known 3D probe poses and aligned labels. It learns tissue appearance from unpaired clinical scans and uses simulated shadows to guide where fine structures appear.</p>
